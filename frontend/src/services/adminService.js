@@ -2,6 +2,7 @@
 //   GET  /api/admin/{id}/events                      every event
 //   POST /api/admin/{id}/events/{eventId}/approve    | reject | request-revision | unpublish
 //   GET  /api/admin/{id}/events/{eventId}/reviews    decision history
+//   GET  /api/admin/{id}/reports                     counts (participants, registrations, ...)
 //   GET  /api/admin/{id}/users,  PUT /users/{userId}/active
 //   POST /api/admin/{id}/organizers                  make a user an organizer
 // The backend sends the organizer a notification for every decision.
@@ -27,7 +28,37 @@ function base() {
 
 /* ---------- events (Admin.viewAllEvents) ---------- */
 
-/** Everything the admin dashboard needs in one call. */
+const REVIEW_WORDS = { APPROVED: "approved", REVISION_REQUIRED: "asked for changes to", REJECTED: "rejected" }
+
+/**
+ * The latest things that happened on the platform, newest first:
+ * events submitted, admin decisions, cancellations and new registrations.
+ */
+function buildActivity(events, registrationsByEvent, limit) {
+  const items = []
+
+  for (const event of events) {
+    const about = { eventId: event.id, eventTitle: event.title }
+
+    if (event.submittedAt) {
+      items.push({ ...about, id: `submitted-${event.id}`, kind: "SUBMITTED", at: event.submittedAt, actor: event.organizerName, action: "submitted" })
+    }
+    for (const review of event.reviews ?? []) {
+      items.push({ ...about, id: review.id, kind: review.decision, at: review.reviewedAt, actor: review.reviewerName, action: REVIEW_WORDS[review.decision] })
+    }
+    if (event.cancelledAt) {
+      items.push({ ...about, id: `cancelled-${event.id}`, kind: "CANCELLED", at: event.cancelledAt, actor: "", action: "was cancelled:" })
+    }
+    // Only the 3 newest sign-ups per event, so one busy event doesn't fill the list.
+    for (const row of (registrationsByEvent[event.id] ?? []).slice(0, 3)) {
+      items.push({ ...about, id: `registered-${row.id}`, kind: "REGISTERED", at: row.createdAt, actor: row.name, action: "registered for" })
+    }
+  }
+
+  return items.sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, limit)
+}
+
+/** Everything the admin pages need in one call. */
 export async function getAdminSummary() {
   const [events, users] = await Promise.all([getAllEvents(), listUsers()])
   const nameOf = (id) => users.find((user) => String(user.id) === String(id))?.name ?? "Unknown"
@@ -58,20 +89,31 @@ export async function getAdminSummary() {
         .catch(() => [])
     )
   )
+  // Oldest first on each event (the review pages read the last one as the latest decision).
+  reviewed.forEach((event, i) => {
+    event.reviews = [...histories[i]].sort((a, b) => String(a.reviewedAt).localeCompare(String(b.reviewedAt)))
+  })
   const reviews = histories.flat().sort((a, b) => String(b.reviewedAt).localeCompare(String(a.reviewedAt)))
+
+  // The backend has no admin endpoint for one event's registrations, so the
+  // participant total comes from the reports and the activity list skips sign-ups.
+  const reports = await getReports().catch(() => null)
+  const participants = reports?.registrationsTotal ?? 0
+  const registrationsByEvent = {}
 
   return {
     events: withStatus,
     users,
+    reviews,
     totalEvents: withStatus.length,
     published: count("PUBLISHED"),
     pending: count("PENDING_REVIEW"),
-    rejected: count("REJECTED"),
+    participants,
     // Oldest submission first, so nobody waits too long.
     pendingEvents: withStatus
       .filter((event) => event.status === "PENDING_REVIEW")
       .sort((a, b) => String(a.submittedAt ?? "").localeCompare(String(b.submittedAt ?? ""))),
-    recentReviews: reviews.slice(0, 5),
+    activity: buildActivity(withStatus, registrationsByEvent, 8),
   }
 }
 
