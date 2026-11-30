@@ -1,4 +1,4 @@
-package com.eventsapp.organizer.exception;
+package com.eventsapp.common.exception;
 
 import java.util.List;
 
