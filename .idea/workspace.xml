@@ -4,7 +4,24 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="53dbb0b8-f2fc-42c2-a5b2-2cd40c81dfc8" name="Changes" comment="" />
+    <list default="true" id="53dbb0b8-f2fc-42c2-a5b2-2cd40c81dfc8" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/the-Final-backend/src/main/java/com/eventsapp/common/exception/GlobalExceptionHandler.jav" beforeDir="false" afterPath="$PROJECT_DIR$/the-Final-backend/src/main/java/com/eventsapp/common/exception/GlobalExceptionHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/the-Final-backend/src/main/java/com/eventsapp/notification/controller/test.gitkeep" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/the-Final-backend/src/main/java/com/eventsapp/notification/dto/test.gitkeep" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/the-Final-backend/src/main/java/com/eventsapp/notification/model/test.gitkeep" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/the-Final-backend/src/main/java/com/eventsapp/notification/repository/test.gitkeep" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/the-Final-backend/src/main/java/com/eventsapp/notification/service/test.gitkeep" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/the-Final-backend/src/main/java/com/eventsapp/organizer/controller/test.gitkeep" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/the-Final-backend/src/main/java/com/eventsapp/organizer/dto/test.gitkeep" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/the-Final-backend/src/main/java/com/eventsapp/organizer/model/test.gitkeep" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/the-Final-backend/src/main/java/com/eventsapp/organizer/repository/test.gitkeep" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/the-Final-backend/src/main/java/com/eventsapp/organizer/service/test.gitkeep" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/the-Final-backend/src/main/java/com/eventsapp/user/controller/test.gitkeep" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/the-Final-backend/src/main/java/com/eventsapp/user/dto/test.gitkeep" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/the-Final-backend/src/main/java/com/eventsapp/user/model/test.gitkeep" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/the-Final-backend/src/main/java/com/eventsapp/user/repository/test.gitkeep" beforeDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -12,6 +29,65 @@
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.6551967019291816" />
+      <entry key="MS500" value="1.9189128834790499" />
+      <entry key="S2" value="1.9790809151918838" />
+      <entry key="S5" value="1.9915792591361536" />
+      <entry key="S10" value="1.995780728441836" />
+      <entry key="S30" value="1.9985915934695706" />
+      <entry key="S60" value="1.999295640262257" />
+      <entry key="M2" value="2.0000755014142295" />
+      <entry key="M5" value="2.0679396932020717" />
+      <entry key="M10" value="2.3689176291717096" />
+      <entry key="M15" value="2.648112239252307" />
+      <entry key="M30" value="3.138532122514707" />
+      <entry key="H1" value="3.5089968795460376" />
+      <entry key="H2" value="3.737237880916885" />
+      <entry key="H4" value="3.8639946782041377" />
+      <entry key="D1" value="3.9766621400293256" />
+      <entry key="W1" value="3.996649225732679" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="1.1800550437407153" />
+      <entry key="MS500" value="1.797952444390837" />
+      <entry key="S2" value="1.947363465100282" />
+      <entry key="S5" value="1.9787694743273554" />
+      <entry key="S10" value="1.989355192279953" />
+      <entry key="S30" value="1.9964451441339315" />
+      <entry key="S60" value="1.9982218390597801" />
+      <entry key="M2" value="1.9995384324031493" />
+      <entry key="M5" value="2.067723280496334" />
+      <entry key="M10" value="2.3688059518013116" />
+      <entry key="M15" value="2.6480356382986283" />
+      <entry key="M30" value="3.1384919321434888" />
+      <entry key="H1" value="3.508976069921098" />
+      <entry key="H2" value="3.7372272559222046" />
+      <entry key="H4" value="3.8639893045517577" />
+      <entry key="D1" value="3.976661235359686" />
+      <entry key="W1" value="3.9966490962645134" />
+    </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 1,
@@ -35,14 +111,25 @@
     &quot;git-widget-placeholder&quot;: &quot;main&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/Kaled/OneDrive/Desktop/Project-SWE&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/Kaled/OneDrive/Desktop/Project-SWE/the-Final-backend/src/main/java/com/eventsapp/user/dto&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;
   }
 }</component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\Kaled\OneDrive\Desktop\Project-SWE\the-Final-backend\src\main\java\com\eventsapp\user\dto" />
+      <recent name="C:\Users\Kaled\OneDrive\Desktop\Project-SWE\the-Final-backend\src\main\java\com\eventsapp\user\controller" />
+      <recent name="C:\Users\Kaled\OneDrive\Desktop\Project-SWE\the-Final-backend\src\main\java\com\eventsapp\notification\dto" />
+      <recent name="C:\Users\Kaled\OneDrive\Desktop\Project-SWE\the-Final-backend\src\main\java\com\eventsapp\notification\controller" />
+      <recent name="C:\Users\Kaled\OneDrive\Desktop\Project-SWE\the-Final-backend\src\main\java\com\eventsapp\admin\dto" />
+    </key>
+  </component>
   <component name="RunManager">
     <configuration default="true" type="JetRunConfigurationType">
       <module name="Project-SWE" />
