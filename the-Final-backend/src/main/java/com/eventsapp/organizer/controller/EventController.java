@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** The organizer page talks to these endpoints. */
+/** The organizer page talks to these endpoints. organizerId is the id of the logged-in ORGANIZER. */
 @RestController
 @RequestMapping("/api/organizers/{organizerId}/events")
 public class EventController {
@@ -28,6 +28,7 @@ public class EventController {
         this.service = service;
     }
 
+    /** Creates the event as DRAFT. Then call POST .../{eventId}/submit to send it to the admin. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public EventResponse create(@PathVariable Long organizerId, @Valid @RequestBody EventRequest request) {
@@ -45,10 +46,17 @@ public class EventController {
         return service.get(organizerId, eventId);
     }
 
+    /** Only DRAFT or REVISION_REQUIRED events can be edited. */
     @PutMapping("/{eventId}")
     public EventResponse update(@PathVariable Long organizerId, @PathVariable Long eventId,
                                 @Valid @RequestBody EventRequest request) {
         return service.update(organizerId, eventId, request);
+    }
+
+    /** Send the event for admin approval (status becomes PENDING_REVIEW). */
+    @PostMapping("/{eventId}/submit")
+    public EventResponse submit(@PathVariable Long organizerId, @PathVariable Long eventId) {
+        return service.submit(organizerId, eventId);
     }
 
     @DeleteMapping("/{eventId}")
