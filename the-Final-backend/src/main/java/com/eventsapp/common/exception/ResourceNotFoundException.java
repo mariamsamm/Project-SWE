@@ -1,5 +1,6 @@
-package com.eventsapp.organizer.exception;
+package com.eventsapp.common.exception;
 
+/** Something asked for does not exist. HTTP 404. */
 public class ResourceNotFoundException extends RuntimeException {
     public ResourceNotFoundException(String message) {
         super(message);
