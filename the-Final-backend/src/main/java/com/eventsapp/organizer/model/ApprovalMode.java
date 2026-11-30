@@ -1,7 +1,7 @@
 package com.eventsapp.organizer.model;
 
 /** AUTOMATIC: a registration is confirmed at once. MANUAL: the organizer approves each registration. */
-public enum 9ApprovalMode {
+public enum ApprovalMode {
     MANUAL,
     AUTOMATIC
 }
