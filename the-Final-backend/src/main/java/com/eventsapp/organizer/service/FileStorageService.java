@@ -1,6 +1,6 @@
 package com.eventsapp.organizer.service;
 
-import com.eventsapp.organizer.exception.BadRequestException;
+import com.eventsapp.common.exception.BadRequestException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
