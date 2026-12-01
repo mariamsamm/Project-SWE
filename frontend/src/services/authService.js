@@ -35,8 +35,14 @@ export function validateSignup({ name, email, dateOfBirth, password, confirmPass
 
   if (!password || password.length < 8) {
     errors.password = "Use at least 8 characters."
-  } else if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-    errors.password = "Include at least one letter and one number."
+  } else if (
+    !/[A-Z]/.test(password) ||
+    !/[a-z]/.test(password) ||
+    !/\d/.test(password) ||
+    !/[!@#$%^&*()_+\-=?]/.test(password) ||
+    /\s/.test(password)
+  ) {
+    errors.password = "Use an uppercase letter, a lowercase letter, a number and a symbol (!@#$%^&*()_+-=?), with no spaces."
   }
   if (confirmPassword !== password) errors.confirmPassword = "Passwords do not match."
   return errors
