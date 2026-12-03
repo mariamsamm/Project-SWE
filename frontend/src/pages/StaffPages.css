@@ -72,25 +72,25 @@ strong > .staff-tag:first-child {
 .staff-note--danger {
   border-left-color: var(--eh-pink);
   background: rgb(255 61 127 / 14%);
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
 }
 
 .staff-note--success {
   border-left-color: #3dff8f;
   background: rgb(61 255 143 / 14%);
-  color: #8dffc0;
+  color: var(--eh-ok-ink);
 }
 
 .staff-error {
   margin: 0;
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
   font-size: 0.9rem;
   font-weight: 600;
 }
 
 .staff-success {
   margin: 0;
-  color: #8dffc0;
+  color: var(--eh-ok-ink);
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -119,7 +119,7 @@ strong > .staff-tag:first-child {
 
 .staff-btn--danger-outline {
   border-color: rgb(255 61 127 / 50%);
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
 }
 
 .staff-btn--danger-outline:hover {
@@ -138,7 +138,7 @@ strong > .staff-tag:first-child {
 }
 
 .staff-link--danger {
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
 }
 
 .staff-link:disabled,
@@ -205,7 +205,7 @@ strong > .staff-tag:first-child {
 }
 
 .staff-field b {
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
 }
 
 .staff-field input,
@@ -440,7 +440,7 @@ strong > .staff-tag:first-child {
   padding: 10px 16px;
   border-radius: 14px;
   background: var(--eh-surface-2);
-  color: #fff;
+  color: var(--eh-on-btn);
 }
 
 .staff-bulk strong {
@@ -649,7 +649,7 @@ strong > .staff-tag:first-child {
 }
 
 .staff-wait--long {
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
 }
 
 .staff-status-list {
@@ -803,7 +803,7 @@ strong > .staff-tag:first-child {
 
 .staff-checks small {
   display: block;
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
   font-weight: 500;
 }
 
@@ -814,14 +814,14 @@ strong > .staff-tag:first-child {
   height: 24px;
   border-radius: 50%;
   background: rgb(61 255 143 / 14%);
-  color: #8dffc0;
+  color: var(--eh-ok-ink);
   font-size: 0.85rem;
   font-weight: 700;
 }
 
 .staff-checks__mark--fail {
   background: rgb(255 61 127 / 14%);
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
 }
 
 .staff-checks__mark--warn {
@@ -1083,7 +1083,7 @@ strong > .staff-tag:first-child {
 
 .staff-result--ok {
   background: rgb(61 255 143 / 14%);
-  color: #8dffc0;
+  color: var(--eh-ok-ink);
 }
 
 .staff-result--ok .staff-result__icon {
@@ -1101,7 +1101,7 @@ strong > .staff-tag:first-child {
 
 .staff-result--bad {
   background: rgb(255 61 127 / 14%);
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
 }
 
 .staff-result--bad .staff-result__icon {
@@ -1198,7 +1198,7 @@ strong > .staff-tag:first-child {
 .organizer .status-badge--approved,
 .organizer .status-badge--confirmed {
   background: rgb(61 255 143 / 14%);
-  color: #8dffc0;
+  color: var(--eh-ok-ink);
 }
 
 .organizer .status-badge--pending {
@@ -1208,7 +1208,7 @@ strong > .staff-tag:first-child {
 
 .status-badge--revision_required {
   background: rgb(255 197 61 / 16%);
-  color: #ffd98a;
+  color: var(--eh-warn-ink);
 }
 
 .status-badge--cancelled {
@@ -1223,12 +1223,12 @@ strong > .staff-tag:first-child {
 
 .status-badge--active {
   background: rgb(61 255 143 / 14%);
-  color: #8dffc0;
+  color: var(--eh-ok-ink);
 }
 
 .status-badge--suspended {
   background: rgb(255 61 127 / 14%);
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
 }
 
 /* ---------- Smaller screens ---------- */
@@ -1407,7 +1407,7 @@ strong > .staff-tag:first-child {
 
 .staff-activity__tag--approved {
   background: rgb(61 255 143 / 14%);
-  color: #8dffc0;
+  color: var(--eh-ok-ink);
 }
 
 .staff-activity__tag--submitted {
@@ -1417,12 +1417,12 @@ strong > .staff-tag:first-child {
 
 .staff-activity__tag--revision_required {
   background: rgb(255 197 61 / 16%);
-  color: #ffd98a;
+  color: var(--eh-warn-ink);
 }
 
 .staff-activity__tag--rejected {
   background: rgb(255 61 127 / 14%);
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
 }
 
 .staff-activity__tag--registered {
@@ -1504,11 +1504,11 @@ strong > .staff-tag:first-child {
 }
 
 .staff-review-state--waiting {
-  color: #ffd98a;
+  color: var(--eh-warn-ink);
 }
 
 .staff-review-state--done {
-  color: #8dffc0;
+  color: var(--eh-ok-ink);
 }
 
 .staff-bell__all {
