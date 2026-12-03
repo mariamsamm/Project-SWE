@@ -90,7 +90,7 @@
   padding: 14px 16px;
   border-radius: 12px;
   background: rgb(61 255 143 / 14%);
-  color: #8dffc0;
+  color: var(--eh-ok-ink);
 }
 
 .ticket-result p {

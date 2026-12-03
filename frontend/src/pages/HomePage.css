@@ -49,7 +49,7 @@ main > p {
   padding: clamp(20px, 3vw, 36px);
   border: 1px solid var(--eh-glass-border);
   border-radius: 24px;
-  background: rgb(20 18 28 / 72%);
+  background: var(--eh-card);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   box-shadow: 0 12px 30px rgb(0 0 0 / 30%);
