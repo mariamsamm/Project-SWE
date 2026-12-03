@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import EventCard from "../Components/EventCard"
+import EventGridCard from "../Components/EventGridCard"
 import EventSearch from "../Components/EventSearch"
 import CategorySidebar from "../Components/CategorySidebar"
 import { getEvents } from "../services/eventService"
@@ -7,6 +8,13 @@ import "./HomePage.css"
 import "./Home.css"
 
 const SLIDE_MS = 6000
+const PAGE_SIZE = 8 // cards shown at first, and added by "Load more"
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+
+function lowestPrice(event) {
+  const prices = (event.ticketCategories ?? []).map((ticket) => ticket.price)
+  return prices.length ? Math.min(...prices) : 0
+}
 
 function HomePage() {
   const [events, setEvents] = useState([])
@@ -14,9 +22,13 @@ function HomePage() {
   const [error, setError] = useState("")
   const [slide, setSlide] = useState(0)
   const [category, setCategory] = useState("")
+  const [sort, setSort] = useState("soonest")
+  const [onlyThisWeek, setOnlyThisWeek] = useState(false)
+  const [onlyFree, setOnlyFree] = useState(false)
+  const [visible, setVisible] = useState(PAGE_SIZE)
   const [canGoBack, setCanGoBack] = useState(false)
   const [canGoForward, setCanGoForward] = useState(false)
-  const carouselRef = useRef(null)
+  const suggestedRef = useRef(null)
 
   // Dark glossy theme for the whole page while the home page is open.
   useEffect(() => {
@@ -59,42 +71,68 @@ function HomePage() {
 
   // Sidebar categories come from the events themselves.
   const categories = [...new Set(events.map((event) => event.category).filter(Boolean))]
-  const shownEvents = category ? events.filter((event) => event.category === category) : events
 
+  // Category + quick filters + sort, then show the first `visible` cards.
+  const now = Date.now()
+  const filtered = events
+    .filter((event) => !category || event.category === category)
+    .filter((event) => {
+      if (!onlyThisWeek) return true
+      const start = new Date(event.startDate).getTime()
+      return start >= now && start <= now + WEEK_MS
+    })
+    .filter((event) => !onlyFree || lowestPrice(event) === 0)
+    .sort((a, b) =>
+      sort === "price"
+        ? lowestPrice(a) - lowestPrice(b)
+        : String(a.startDate).localeCompare(String(b.startDate))
+    )
+  const shownEvents = filtered.slice(0, visible)
+
+  // Suggested: the most popular upcoming events (biggest share of seats taken).
+  const fillRate = (event) => (event.capacity ? event.registrations / event.capacity : 0)
+  const suggested = events
+    .filter((event) => new Date(event.startDate).getTime() >= now)
+    .sort((a, b) => fillRate(b) - fillRate(a))
+    .slice(0, 8)
+
+  // Arrows for the Suggested row.
   useEffect(() => {
-    const carousel = carouselRef.current
-    if (!carousel) return
+    const row = suggestedRef.current
+    if (!row) return
 
     function updateArrows() {
-      const maxScroll = carousel.scrollWidth - carousel.clientWidth
-      setCanGoBack(carousel.scrollLeft > 2)
-      setCanGoForward(carousel.scrollLeft < maxScroll - 2)
+      const maxScroll = row.scrollWidth - row.clientWidth
+      setCanGoBack(row.scrollLeft > 2)
+      setCanGoForward(row.scrollLeft < maxScroll - 2)
     }
 
     updateArrows()
-    carousel.addEventListener("scroll", updateArrows, { passive: true })
-
+    row.addEventListener("scroll", updateArrows, { passive: true })
     const observer = new ResizeObserver(updateArrows)
-    observer.observe(carousel)
-
+    observer.observe(row)
     return () => {
-      carousel.removeEventListener("scroll", updateArrows)
+      row.removeEventListener("scroll", updateArrows)
       observer.disconnect()
     }
-  }, [shownEvents.length, loading, error])
+  }, [suggested.length, loading, error])
 
-  function moveUpcoming(direction) {
-    const carousel = carouselRef.current
-    const card = carousel?.querySelector(".event-card")
+  function moveSuggested(direction) {
+    const row = suggestedRef.current
+    const card = row?.querySelector(".event-card")
     if (!card) return
-
-    const gap = parseFloat(getComputedStyle(carousel).columnGap) || 0
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
-    carousel.scrollBy({
+    row.scrollBy({
       left: direction * (card.getBoundingClientRect().width + gap),
       behavior: reduceMotion ? "auto" : "smooth",
     })
+  }
+
+  // Changing a filter starts the list from the top again.
+  function changeFilter(update) {
+    update()
+    setVisible(PAGE_SIZE)
   }
 
   return (
@@ -148,59 +186,114 @@ function HomePage() {
 
       <main className="home-main">
         {categories.length > 0 && (
-          <CategorySidebar categories={categories} active={category} onChange={setCategory} />
+          <CategorySidebar
+            categories={categories}
+            active={category}
+            onChange={(name) => changeFilter(() => setCategory(name))}
+          />
+        )}
+
+        {!loading && !error && suggested.length > 0 && (
+          <section className="suggested" aria-labelledby="suggested-title">
+            <div className="suggested__header">
+              <h2 id="suggested-title">Suggested</h2>
+              <div className="carousel-controls">
+                <button
+                  type="button"
+                  aria-label="Previous suggested events"
+                  aria-controls="suggested-row"
+                  disabled={!canGoBack}
+                  onClick={() => moveSuggested(-1)}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m14 6-6 6 6 6" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next suggested events"
+                  aria-controls="suggested-row"
+                  disabled={!canGoForward}
+                  onClick={() => moveSuggested(1)}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m10 6 6 6-6 6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div id="suggested-row" className="event-carousel" ref={suggestedRef} tabIndex={0}>
+              {suggested.map((event) => (
+                <EventCard key={event.id} event={event} />
+              ))}
+            </div>
+          </section>
         )}
 
         <div className="events-toolbar" id="upcoming-events">
-          <h2 id="upcoming-events-title">{category || "Upcoming events"}</h2>
+          <div>
+            <h2 id="upcoming-events-title">{category || "Upcoming events"}</h2>
+            {!loading && !error && (
+              <p className="events-toolbar__count">
+                {filtered.length} {filtered.length === 1 ? "event" : "events"}
+              </p>
+            )}
+          </div>
 
-          {!loading && !error && shownEvents.length > 0 && (
-            <div className="carousel-controls">
-              <button
-                type="button"
-                aria-label="Previous events"
-                aria-controls="events-carousel"
-                disabled={!canGoBack}
-                onClick={() => moveUpcoming(-1)}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="m14 6-6 6 6 6" />
-                </svg>
-              </button>
-
-              <button
-                type="button"
-                aria-label="Next events"
-                aria-controls="events-carousel"
-                disabled={!canGoForward}
-                onClick={() => moveUpcoming(1)}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="m10 6 6 6-6 6" />
-                </svg>
-              </button>
-            </div>
-          )}
+          <div className="event-filters" role="group" aria-label="Sort and filter events">
+            <button
+              type="button"
+              aria-pressed={sort === "soonest"}
+              onClick={() => changeFilter(() => setSort("soonest"))}
+            >
+              Soonest
+            </button>
+            <button
+              type="button"
+              aria-pressed={sort === "price"}
+              onClick={() => changeFilter(() => setSort("price"))}
+            >
+              Lowest price
+            </button>
+            <button
+              type="button"
+              aria-pressed={onlyThisWeek}
+              onClick={() => changeFilter(() => setOnlyThisWeek((on) => !on))}
+            >
+              This week
+            </button>
+            <button
+              type="button"
+              aria-pressed={onlyFree}
+              onClick={() => changeFilter(() => setOnlyFree((on) => !on))}
+            >
+              Free
+            </button>
+          </div>
         </div>
 
         {loading && <p role="status">Loading events…</p>}
         {error && <p role="alert">{error}</p>}
 
         {!loading && !error && (
-          shownEvents.length === 0 ? (
-            <p>No events here yet. Check back soon.</p>
+          filtered.length === 0 ? (
+            <p className="events-empty">No events match. Try another category or filter.</p>
           ) : (
-            <section
-              id="events-carousel"
-              className="event-carousel"
-              aria-labelledby="upcoming-events-title"
-              tabIndex={0}
-              ref={carouselRef}
-            >
-              {shownEvents.map((event) => (
-                <EventCard key={event.id} event={event} />
-              ))}
-            </section>
+            <>
+              <section className="event-grid" aria-labelledby="upcoming-events-title">
+                {shownEvents.map((event) => (
+                  <EventGridCard key={event.id} event={event} />
+                ))}
+              </section>
+
+              {visible < filtered.length && (
+                <div className="event-grid__more">
+                  <button type="button" onClick={() => setVisible((count) => count + PAGE_SIZE)}>
+                    Load more events
+                  </button>
+                </div>
+              )}
+            </>
           )
         )}
       </main>

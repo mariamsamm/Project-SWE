@@ -129,7 +129,7 @@
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: rgb(255 255 255 / 35%);
+  background: rgb(var(--eh-ink) / 35%);
   cursor: pointer;
   transition: width 0.3s ease, background 0.3s ease;
 }
@@ -156,7 +156,8 @@
   margin-bottom: 20px;
 }
 
-.home-main .events-toolbar h2 {
+.home-main .events-toolbar h2,
+.suggested__header h2 {
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(2.2rem, 4vw, 2.9rem);
@@ -286,4 +287,146 @@
 
 .home-main .event-card:nth-child(n + 5) {
   animation-delay: 0.24s;
+}
+
+/* ===== Suggested row (small cards that slide sideways) ===== */
+.suggested {
+  margin-bottom: 40px;
+}
+
+.suggested__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.suggested__header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.4vw, 2.4rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+/* ===== Main events grid: 4 per row, scroll down ===== */
+.home-main .events-toolbar {
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.events-toolbar__count {
+  margin: 4px 0 0;
+  color: var(--eh-faint);
+  font-size: 0.9rem;
+}
+
+.event-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.event-filters button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--eh-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.35s var(--eh-ease-spring),
+    background 0.25s ease,
+    color 0.2s ease;
+}
+
+.event-filters button:hover {
+  color: var(--eh-text);
+  transform: translateY(-1px);
+}
+
+.event-filters button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--eh-btn);
+  color: var(--eh-on-btn);
+  box-shadow: var(--eh-btn-shadow);
+}
+
+.event-filters button:active {
+  transform: scale(0.95);
+}
+
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.event-grid .grid-card:nth-child(4n + 2) {
+  animation-delay: 0.05s;
+}
+
+.event-grid .grid-card:nth-child(4n + 3) {
+  animation-delay: 0.1s;
+}
+
+.event-grid .grid-card:nth-child(4n + 4) {
+  animation-delay: 0.15s;
+}
+
+.event-grid__more {
+  display: flex;
+  justify-content: center;
+  margin-top: 36px;
+}
+
+.event-grid__more button {
+  min-height: 52px;
+  padding: 0 32px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--eh-btn);
+  color: var(--eh-on-btn);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--eh-btn-shadow);
+  transition: transform 0.35s var(--eh-ease-spring), background 0.25s ease;
+}
+
+.event-grid__more button:hover {
+  background: var(--eh-btn-hover);
+  transform: translateY(-2px);
+}
+
+.event-grid__more button:active {
+  transform: scale(0.95);
+}
+
+.events-empty {
+  padding: 40px 0;
+  color: var(--eh-muted);
+  text-align: center;
+}
+
+@media (max-width: 1250px) {
+  .event-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .event-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .event-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
