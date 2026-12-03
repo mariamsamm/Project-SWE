@@ -1,24 +1,28 @@
 import { useEffect, useRef, useState } from "react"
 import EventCard from "../Components/EventCard"
+import EventSearch from "../Components/EventSearch"
+import CategorySidebar from "../Components/CategorySidebar"
 import { getEvents } from "../services/eventService"
 import "./HomePage.css"
+import "./Home.css"
 
-const eventDateFormat = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Africa/Cairo",
-})
+const SLIDE_MS = 6000
 
 function HomePage() {
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
-  const [featuredIndex, setFeaturedIndex] = useState(0)
+  const [slide, setSlide] = useState(0)
+  const [category, setCategory] = useState("")
   const [canGoBack, setCanGoBack] = useState(false)
   const [canGoForward, setCanGoForward] = useState(false)
   const carouselRef = useRef(null)
 
-  const featuredEvent = events[featuredIndex]
+  // Dark glossy theme for the whole page while the home page is open.
+  useEffect(() => {
+    document.body.classList.add("theme-dark")
+    return () => document.body.classList.remove("theme-dark")
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -41,6 +45,22 @@ function HomePage() {
     }
   }, [])
 
+  // Hero background slides through the event posters.
+  const slides = events.filter((event) => event.imageUrl)
+  const featured = slides[slide % Math.max(slides.length, 1)]
+
+  useEffect(() => {
+    if (slides.length < 2) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    const timer = setInterval(() => setSlide((i) => (i + 1) % slides.length), SLIDE_MS)
+    return () => clearInterval(timer)
+  }, [slides.length])
+
+  // Sidebar categories come from the events themselves.
+  const categories = [...new Set(events.map((event) => event.category).filter(Boolean))]
+  const shownEvents = category ? events.filter((event) => event.category === category) : events
+
   useEffect(() => {
     const carousel = carouselRef.current
     if (!carousel) return
@@ -61,11 +81,7 @@ function HomePage() {
       carousel.removeEventListener("scroll", updateArrows)
       observer.disconnect()
     }
-  }, [events, loading, error])
-
-  function moveFeatured(direction) {
-    setFeaturedIndex((index) => (index + direction + events.length) % events.length)
-  }
+  }, [shownEvents.length, loading, error])
 
   function moveUpcoming(direction) {
     const carousel = carouselRef.current
@@ -82,123 +98,113 @@ function HomePage() {
   }
 
   return (
-    <main>
-      {featuredEvent ? (
-        <section className="featured-events" aria-label="Featured events">
-          <div className="featured-events__slide" aria-live="polite">
-            <div className="featured-events__info">
-              <p className="featured-events__category">{featuredEvent.category}</p>
-              <h1>{featuredEvent.title}</h1>
+    <>
+      <section className="home-hero" aria-label="Find events">
+        <div className="home-hero__media" aria-hidden="true">
+          {slides.map((event, index) => (
+            <img
+              key={event.id}
+              src={event.imageUrl}
+              alt=""
+              className={index === slide % slides.length ? "is-visible" : ""}
+            />
+          ))}
+          <span className="home-hero__glow home-hero__glow--purple" />
+          <span className="home-hero__glow home-hero__glow--pink" />
+        </div>
 
-              <time dateTime={featuredEvent.startDate}>
-                {eventDateFormat.format(new Date(featuredEvent.startDate))}
-                {" · Cairo time"}
-              </time>
+        <div className="home-hero__content">
+          {featured && (
+            <a className="home-hero__badge" href={`/?event=${encodeURIComponent(featured.id)}`}>
+              <span className="home-hero__dot" aria-hidden="true" />
+              Featured · {featured.title}
+            </a>
+          )}
 
-              <p className="featured-events__venue">{featuredEvent.location}</p>
+          <h1>Every campus event, one tap away</h1>
 
-              <a
-                className="featured-events__action"
-                href={`/?event=${encodeURIComponent(featuredEvent.id)}`}
-              >
-                View tickets
-              </a>
-            </div>
+          <EventSearch
+            events={events}
+            status={loading ? "loading" : error ? "error" : "ready"}
+          />
 
-            {featuredEvent.imageUrl && (
-              <img
-                className="featured-events__poster"
-                src={featuredEvent.imageUrl}
-                alt=""
-              />
-            )}
-          </div>
+          <p className="home-hero__tagline">No hidden fees · Pick your own seat</p>
 
-          {events.length > 1 && (
-            <div className="featured-events__controls">
-              <div className="carousel-controls">
+          {slides.length > 1 && (
+            <div className="home-hero__dots">
+              {slides.map((event, index) => (
                 <button
+                  key={event.id}
                   type="button"
-                  aria-label="Previous featured event"
-                  onClick={() => moveFeatured(-1)}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="m14 6-6 6 6 6" />
-                  </svg>
-                </button>
-
-                <button
-                  type="button"
-                  aria-label="Next featured event"
-                  onClick={() => moveFeatured(1)}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="m10 6 6 6-6 6" />
-                  </svg>
-                </button>
-              </div>
-
-              <span>{featuredIndex + 1} of {events.length}</span>
+                  aria-label={`Show ${event.title}`}
+                  aria-pressed={index === slide % slides.length}
+                  onClick={() => setSlide(index)}
+                />
+              ))}
             </div>
           )}
-        </section>
-      ) : (
-        <h1>Discover upcoming events</h1>
-      )}
+        </div>
+      </section>
 
-      <div className="events-toolbar" id="upcoming-events">
-        <h2 id="upcoming-events-title">Upcoming events</h2>
-
-        {!loading && !error && events.length > 0 && (
-          <div className="carousel-controls">
-            <button
-              type="button"
-              aria-label="Previous upcoming events"
-              aria-controls="events-carousel"
-              disabled={!canGoBack}
-              onClick={() => moveUpcoming(-1)}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m14 6-6 6 6 6" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              aria-label="Next upcoming events"
-              aria-controls="events-carousel"
-              disabled={!canGoForward}
-              onClick={() => moveUpcoming(1)}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m10 6 6 6-6 6" />
-              </svg>
-            </button>
-          </div>
+      <main className="home-main">
+        {categories.length > 0 && (
+          <CategorySidebar categories={categories} active={category} onChange={setCategory} />
         )}
-      </div>
 
-      {loading && <p role="status">Loading events…</p>}
-      {error && <p role="alert">{error}</p>}
+        <div className="events-toolbar" id="upcoming-events">
+          <h2 id="upcoming-events-title">{category || "Upcoming events"}</h2>
 
-      {!loading && !error && (
-        events.length === 0 ? (
-          <p>No events are available yet. Check back soon.</p>
-        ) : (
-          <section
-            id="events-carousel"
-            className="event-carousel"
-            aria-labelledby="upcoming-events-title"
-            tabIndex={0}
-            ref={carouselRef}
-          >
-            {events.map((event) => (
-              <EventCard key={event.id} event={event} />
-            ))}
-          </section>
-        )
-      )}
-    </main>
+          {!loading && !error && shownEvents.length > 0 && (
+            <div className="carousel-controls">
+              <button
+                type="button"
+                aria-label="Previous events"
+                aria-controls="events-carousel"
+                disabled={!canGoBack}
+                onClick={() => moveUpcoming(-1)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m14 6-6 6 6 6" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                aria-label="Next events"
+                aria-controls="events-carousel"
+                disabled={!canGoForward}
+                onClick={() => moveUpcoming(1)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m10 6 6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {loading && <p role="status">Loading events…</p>}
+        {error && <p role="alert">{error}</p>}
+
+        {!loading && !error && (
+          shownEvents.length === 0 ? (
+            <p>No events here yet. Check back soon.</p>
+          ) : (
+            <section
+              id="events-carousel"
+              className="event-carousel"
+              aria-labelledby="upcoming-events-title"
+              tabIndex={0}
+              ref={carouselRef}
+            >
+              {shownEvents.map((event) => (
+                <EventCard key={event.id} event={event} />
+              ))}
+            </section>
+          )
+        )}
+      </main>
+    </>
   )
 }
 
