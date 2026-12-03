@@ -2,10 +2,36 @@
   box-sizing: border-box;
 }
 
+/* EventHub theme: dark, clear glass buttons, volt lime details */
 :root {
-  font-family: "Segoe UI", sans-serif;
-  color: #182435;
-  background: #f6f7f9;
+  --eh-bg: #0b0a12;
+  --eh-surface: #14121c;
+  --eh-surface-2: #1a1824;
+  --eh-border: #2c2938;
+  --eh-text: #f4f2fa;
+  --eh-muted: #cfc9e0;
+  --eh-faint: #a9a4ba;
+  --eh-accent: #c6ff3d; /* volt lime: logo, tags, progress bars */
+  --eh-accent-soft: #e6ffb8;
+  --eh-pink: #ff3d7f;
+  --eh-glass: rgb(20 18 28 / 62%);
+  --eh-glass-border: rgb(255 255 255 / 12%);
+  --eh-glass-shadow: 0 16px 40px rgb(0 0 0 / 45%), inset 0 1px 0 rgb(255 255 255 / 8%);
+  --eh-glow: 0 6px 16px rgb(198 255 61 / 16%);
+  /* Clear glass buttons */
+  --eh-btn: linear-gradient(180deg, rgb(255 255 255 / 24%), rgb(255 255 255 / 6%));
+  --eh-btn-hover: linear-gradient(180deg, rgb(255 255 255 / 32%), rgb(255 255 255 / 10%));
+  --eh-btn-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), inset 0 0 0 1px rgb(255 255 255 / 18%), 0 8px 22px rgb(0 0 0 / 40%);
+  --font-display: "Bebas Neue", Impact, sans-serif;
+  --font-body: Inter, "Segoe UI", sans-serif;
+
+  --eh-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --eh-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  font-family: var(--font-body);
+  color: var(--eh-text);
+  background: var(--eh-bg);
+  color-scheme: dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -13,6 +39,8 @@
 body {
   margin: 0;
   min-width: 320px;
+  background: var(--eh-bg);
+  color: var(--eh-text);
 }
 
 button,
@@ -27,11 +55,203 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid #005fcc;
+  outline: 3px solid var(--eh-accent);
   outline-offset: 4px;
 }
 
 ::selection {
-  background: #ffdc92;
-  color: #182435;
+  background: var(--eh-accent);
+  color: var(--eh-bg);
+}
+
+/* ===== Smooth page changes =====
+   Moving between pages fades instead of blinking (Chrome, Edge, Safari).
+   The navbar stays still and its selected tab slides to the new one. */
+@view-transition {
+  navigation: auto;
+}
+
+.site-header {
+  view-transition-name: site-header;
+}
+
+.site-tabs__pill {
+  view-transition-name: nav-pill;
+}
+
+::view-transition-group(nav-pill) {
+  animation-duration: 0.45s;
+  animation-timing-function: var(--eh-ease-spring);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+}
+
+#root {
+  animation: eh-fade 0.35s ease both;
+}
+
+@keyframes eh-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes eh-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* ===== Clear glass buttons everywhere ===== */
+.btn-primary,
+.ticket-booking .ticket-primary,
+.event-details .ticket-booking .ticket-primary,
+.ticket-dialog .btn-primary {
+  border: 0;
+  border-radius: 999px;
+  background: var(--eh-btn);
+  color: #fff;
+  box-shadow: var(--eh-btn-shadow);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.btn-secondary,
+.ticket-stepper button,
+.ticket-dialog__actions button,
+.page-back button {
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 5%);
+  color: var(--eh-text);
+}
+
+/* Springy hover and press, like TickPick */
+.btn-primary,
+.btn-secondary,
+.ticket-primary,
+.ticket-stepper button,
+.page-back button,
+.organizer-btn,
+.site-nav__button,
+.site-tabs__tab,
+.category-sidebar__item,
+.carousel-controls button,
+.staff-icon-btn {
+  transition:
+    transform 0.35s var(--eh-ease-spring),
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    color 0.2s ease;
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled),
+.ticket-primary:hover:not(:disabled),
+.page-back button:hover,
+.organizer-btn:hover {
+  background: var(--eh-btn-hover);
+  transform: translateY(-2px);
+}
+
+.ticket-stepper button:hover:not(:disabled) {
+  border-color: rgb(198 255 61 / 60%);
+  color: var(--eh-accent);
+  transform: scale(1.08);
+}
+
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.ticket-primary:active:not(:disabled),
+.ticket-stepper button:active:not(:disabled),
+.page-back button:active,
+.organizer-btn:active,
+.site-nav__button:active,
+.site-tabs__tab:active,
+.category-sidebar__item:active,
+.carousel-controls button:active:not(:disabled) {
+  transform: scale(0.95);
+  transition-duration: 0.1s;
+}
+
+/* ===== Glass pop-ups (log in, sign up, booking) ===== */
+.account-dialog,
+.ticket-dialog {
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 28px;
+  background: rgb(20 18 28 / 80%);
+  color: var(--eh-text);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 60%), inset 0 1px 0 rgb(255 255 255 / 10%);
+}
+
+.account-dialog[open],
+.ticket-dialog[open] {
+  animation: eh-pop 0.4s var(--eh-ease-spring) both;
+}
+
+.account-dialog::backdrop,
+.ticket-dialog::backdrop {
+  background: rgb(5 4 10 / 60%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: eh-fade 0.3s ease both;
+}
+
+@keyframes eh-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+
+/* Text fields: dark glass, also when the browser autofills them */
+.account-form input,
+.ticket-dialog input,
+.staff-field input,
+.staff-field select,
+.staff-field textarea {
+  border-radius: 14px;
+  background: rgb(255 255 255 / 5%);
+  color: var(--eh-text);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.account-form input:focus,
+.ticket-dialog input:focus {
+  border-color: rgb(198 255 61 / 60%);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(198 255 61 / 18%);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--eh-text);
+  caret-color: var(--eh-text);
+  box-shadow: 0 0 0 1000px #1d1b27 inset;
+  transition: background-color 9999s ease-out;
+}
+
+a {
+  color: var(--eh-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
