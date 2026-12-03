@@ -45,9 +45,9 @@
   display: flex;
   gap: 4px;
   padding: 6px;
-  border: 1px solid rgb(255 255 255 / 8%);
+  border: 1px solid rgb(var(--eh-ink) / 8%);
   border-radius: 999px;
-  background: rgb(255 255 255 / 6%);
+  background: rgb(var(--eh-ink) / 6%);
 }
 
 .site-tabs__tab {
@@ -69,7 +69,7 @@
 }
 
 .site-tabs__tab.is-active {
-  color: #fff;
+  color: var(--eh-on-btn);
 }
 
 /* The glass pill that slides to the selected tab */
@@ -116,7 +116,7 @@
   border: 0;
   border-radius: 999px;
   background: var(--eh-btn);
-  color: #fff;
+  color: var(--eh-on-btn);
   box-shadow: var(--eh-btn-shadow);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);

@@ -24,7 +24,7 @@
 
 .event-card:hover,
 .event-card:focus-visible {
-  border-color: rgb(255 255 255 / 30%);
+  border-color: rgb(var(--eh-ink) / 30%);
   box-shadow: 0 18px 40px rgb(0 0 0 / 50%);
   transform: translateY(-4px);
 }
@@ -72,7 +72,7 @@
 .chip {
   padding: 4px 10px;
   border-radius: 999px;
-  background: #22202c;
+  background: var(--eh-chip);
   color: var(--eh-muted);
   font-size: 0.75rem;
 }
@@ -85,7 +85,7 @@
 
 .chip--hot {
   background: rgb(255 61 127 / 18%);
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
   font-weight: 600;
 }
 

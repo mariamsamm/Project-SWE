@@ -16,23 +16,49 @@
   line-height: 1;
 }
 
-/* "Close" button at the top of the log in / sign up pop-up */
-.account-dialog > button:first-child {
-  float: right;
-  min-height: 40px;
-  padding: 0 18px;
-  border: 1px solid var(--eh-glass-border);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 6%);
-  color: var(--eh-text);
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.35s var(--eh-ease-spring), background 0.2s ease;
+/* Round glass "close" (X) button in the corner of pop-ups */
+.account-dialog {
+  position: relative;
 }
 
-.account-dialog > button:first-child:hover {
-  background: rgb(255 255 255 / 12%);
-  transform: scale(1.05);
+.dialog-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 50%;
+  background: rgb(var(--eh-ink) / 6%);
+  color: var(--eh-muted);
+  cursor: pointer;
+  transition:
+    transform 0.35s var(--eh-ease-spring),
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.dialog-close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.dialog-close:hover {
+  background: var(--eh-btn-hover);
+  color: var(--eh-on-btn);
+  transform: rotate(90deg) scale(1.05);
+}
+
+.dialog-close:active {
+  transform: rotate(90deg) scale(0.92);
 }
 
 .account-page__intro,
@@ -47,7 +73,7 @@
   padding: 24px;
   border: 1px solid var(--eh-glass-border);
   border-radius: 24px;
-  background: rgb(20 18 28 / 72%);
+  background: var(--eh-card);
   box-shadow: 0 12px 30px rgb(0 0 0 / 30%);
 }
 
@@ -70,7 +96,7 @@
 .field-error,
 .form-alert {
   margin: 0;
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
   font-size: 0.92rem;
 }
 
@@ -137,7 +163,7 @@
 
 .status-badge--confirmed {
   background: rgb(61 255 143 / 14%);
-  color: #8dffc0;
+  color: var(--eh-ok-ink);
 }
 
 .status-badge--pending {
@@ -147,7 +173,7 @@
 
 .status-badge--rejected {
   background: rgb(255 61 127 / 14%);
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
 }
 
 /* registrations */
@@ -165,7 +191,7 @@
   padding: 20px;
   border: 1px solid var(--eh-glass-border);
   border-radius: 24px;
-  background: rgb(20 18 28 / 72%);
+  background: var(--eh-card);
   box-shadow: 0 12px 30px rgb(0 0 0 / 30%);
 }
 

@@ -22,6 +22,14 @@
   --eh-btn: linear-gradient(180deg, rgb(255 255 255 / 24%), rgb(255 255 255 / 6%));
   --eh-btn-hover: linear-gradient(180deg, rgb(255 255 255 / 32%), rgb(255 255 255 / 10%));
   --eh-btn-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), inset 0 0 0 1px rgb(255 255 255 / 18%), 0 8px 22px rgb(0 0 0 / 40%);
+  /* Extra tokens so light mode can swap them */
+  --eh-on-btn: #fff; /* text on glass buttons */
+  --eh-card: rgb(20 18 28 / 72%); /* glass cards and panels */
+  --eh-ink: 255 255 255; /* used as rgb(var(--eh-ink) / 6%) for soft tints */
+  --eh-chip: #22202c;
+  --eh-ok-ink: #8dffc0;
+  --eh-bad-ink: #ff8fb5;
+  --eh-warn-ink: #ffd98a;
   --font-display: "Bebas Neue", Impact, sans-serif;
   --font-body: Inter, "Segoe UI", sans-serif;
 
@@ -35,6 +43,56 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
+
+/* ===== Light mode (sun button in the navbar) ===== */
+:root[data-theme="light"] {
+  --eh-bg: #f3f3f7;
+  --eh-surface: #ffffff;
+  --eh-surface-2: #eeeef4;
+  --eh-border: #dcdce6;
+  --eh-text: #14131b;
+  --eh-muted: #474657;
+  --eh-faint: #6a6979;
+  --eh-accent: #4b8000; /* darker lime so it reads on white */
+  --eh-accent-soft: #5f9a0c;
+  --eh-pink: #e0306d;
+  --eh-glass: rgb(255 255 255 / 72%);
+  --eh-glass-border: rgb(20 20 40 / 10%);
+  --eh-glass-shadow: 0 12px 32px rgb(20 20 40 / 12%), inset 0 1px 0 rgb(255 255 255 / 90%);
+  --eh-glow: 0 6px 16px rgb(75 128 0 / 14%);
+  --eh-btn: linear-gradient(180deg, #ffffff, #ececf2);
+  --eh-btn-hover: linear-gradient(180deg, #ffffff, #e3e3ec);
+  --eh-btn-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(20 20 40 / 10%), 0 6px 16px rgb(20 20 40 / 14%);
+  --eh-on-btn: #14131b;
+  --eh-card: rgb(255 255 255 / 86%);
+  --eh-ink: 20 20 40;
+  --eh-chip: #e9e9f1;
+  --eh-ok-ink: #12753a;
+  --eh-bad-ink: #c2185b;
+  --eh-warn-ink: #8a5a00;
+
+  color-scheme: light;
+}
+
+/* The home hero sits on a dark photo, so it keeps the dark colors in both modes */
+.home-hero {
+  --eh-text: #f4f2fa;
+  --eh-muted: #cfc9e0;
+  --eh-faint: #a9a4ba;
+  --eh-accent: #c6ff3d;
+  --eh-glass-border: rgb(255 255 255 / 12%);
+  --eh-glass-shadow: 0 16px 40px rgb(0 0 0 / 45%), inset 0 1px 0 rgb(255 255 255 / 8%);
+  --eh-btn: linear-gradient(180deg, rgb(255 255 255 / 24%), rgb(255 255 255 / 6%));
+  --eh-btn-hover: linear-gradient(180deg, rgb(255 255 255 / 32%), rgb(255 255 255 / 10%));
+  --eh-btn-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), inset 0 0 0 1px rgb(255 255 255 / 18%), 0 8px 22px rgb(0 0 0 / 40%);
+  --eh-on-btn: #fff;
+  --eh-card: rgb(20 18 28 / 92%);
+  --eh-ink: 255 255 255;
+  --eh-surface-2: #1a1824;
+}
+
+
+
 
 body {
   margin: 0;
@@ -55,8 +113,8 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--eh-accent);
-  outline-offset: 4px;
+  outline: 2px solid rgb(var(--eh-ink) / 55%);
+  outline-offset: 3px;
 }
 
 ::selection {
@@ -114,7 +172,7 @@ a {
   border: 0;
   border-radius: 999px;
   background: var(--eh-btn);
-  color: #fff;
+  color: var(--eh-on-btn);
   box-shadow: var(--eh-btn-shadow);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -126,7 +184,7 @@ a {
 .page-back button {
   border: 1px solid var(--eh-glass-border);
   border-radius: 999px;
-  background: rgb(255 255 255 / 5%);
+  background: rgb(var(--eh-ink) / 5%);
   color: var(--eh-text);
 }
 
@@ -184,11 +242,11 @@ a {
 .ticket-dialog {
   border: 1px solid var(--eh-glass-border);
   border-radius: 28px;
-  background: rgb(20 18 28 / 80%);
+  background: var(--eh-card);
   color: var(--eh-text);
   backdrop-filter: blur(28px) saturate(160%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
-  box-shadow: 0 30px 80px rgb(0 0 0 / 60%), inset 0 1px 0 rgb(255 255 255 / 10%);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 60%), inset 0 1px 0 rgb(var(--eh-ink) / 10%);
 }
 
 .account-dialog[open],
@@ -218,7 +276,7 @@ a {
 .staff-field select,
 .staff-field textarea {
   border-radius: 14px;
-  background: rgb(255 255 255 / 5%);
+  background: rgb(var(--eh-ink) / 5%);
   color: var(--eh-text);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -235,7 +293,7 @@ input:-webkit-autofill:hover,
 input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--eh-text);
   caret-color: var(--eh-text);
-  box-shadow: 0 0 0 1000px #1d1b27 inset;
+  box-shadow: 0 0 0 1000px var(--eh-surface-2) inset;
   transition: background-color 9999s ease-out;
 }
 

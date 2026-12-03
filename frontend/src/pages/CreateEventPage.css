@@ -8,7 +8,7 @@
   padding: 8px 14px;
   border-radius: 999px;
   background: rgb(61 255 143 / 14%);
-  color: #8dffc0;
+  color: var(--eh-ok-ink);
   font-size: 0.85rem;
   font-weight: 700;
 }
@@ -31,7 +31,7 @@
   border-left: 4px solid var(--eh-pink);
   border-radius: 0;
   background: rgb(255 61 127 / 14%);
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
   line-height: 1.5;
 }
 
@@ -130,7 +130,7 @@
   padding: 12px 16px;
   border-radius: 12px;
   background: rgb(255 61 127 / 14%);
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
   font-weight: 600;
 }
 
@@ -237,7 +237,7 @@
 }
 
 .ce-field__error {
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
   font-weight: 600;
 }
 
@@ -435,7 +435,7 @@
   border: 0;
   border-radius: 12px;
   background: none;
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
   font-size: 1.4rem;
   cursor: pointer;
 }
@@ -600,7 +600,7 @@
 }
 
 .ce-review dd.is-missing {
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
   font-weight: 600;
 }
 
@@ -618,7 +618,7 @@
   padding: 12px;
   border: 1px solid var(--eh-border);
   border-radius: 18px;
-  background: rgb(20 18 28 / 82%);
+  background: var(--eh-card);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   box-shadow: 0 8px 24px rgb(0 0 0 / 40%);

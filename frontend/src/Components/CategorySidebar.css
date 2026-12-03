@@ -17,7 +17,7 @@
   overflow-y: auto;
   border: 1px solid var(--eh-glass-border);
   border-radius: 44px;
-  background: rgb(20 18 28 / 70%);
+  background: var(--eh-card);
   backdrop-filter: blur(24px) saturate(160%);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
   box-shadow: var(--eh-glass-shadow);
@@ -63,7 +63,7 @@
 }
 
 .category-sidebar__item.is-active {
-  color: #fff;
+  color: var(--eh-on-btn);
   font-weight: 600;
 }
 

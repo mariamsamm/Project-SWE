@@ -3,6 +3,7 @@ import { logout } from "../services/authService"
 import { useSession } from "../hooks/useSession"
 import { currentPathWithSearch, pageUrl } from "../utils/navigation"
 import SlidingPill from "./SlidingPill"
+import ThemeToggle from "./ThemeToggle"
 import "./Navbar.css"
 
 // How long the pill slides before the next page opens (ms).
@@ -97,6 +98,7 @@ function Navbar() {
         </div>
 
         <div className="site-nav__actions">
+          <ThemeToggle />
           {session ? (
             <button
               type="button"

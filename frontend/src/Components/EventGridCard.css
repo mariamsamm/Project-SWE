@@ -1,0 +1,151 @@
+/* Main events grid card: picture inside the card, info below, round arrow */
+
+.grid-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 24px;
+  background: var(--eh-card);
+  box-shadow: 0 10px 26px rgb(0 0 0 / 18%);
+  color: var(--eh-text);
+  text-decoration: none;
+  animation: eh-rise 0.5s var(--eh-ease-out) both;
+  transition:
+    transform 0.4s var(--eh-ease-spring),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.grid-card:hover,
+.grid-card:focus-visible {
+  border-color: rgb(var(--eh-ink) / 22%);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 28%);
+  transform: translateY(-6px);
+}
+
+.grid-card__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--eh-surface-2);
+}
+
+.grid-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--eh-ease-out);
+}
+
+.grid-card:hover .grid-card__media img {
+  transform: scale(1.05);
+}
+
+.grid-card__placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--eh-accent);
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+}
+
+.grid-card__tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.grid-card__tag--hot {
+  background: var(--eh-pink);
+  color: #fff;
+}
+
+.grid-card__body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px 4px;
+}
+
+.grid-card__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.grid-card__title {
+  overflow: hidden;
+  font-size: 1.02rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grid-card__meta {
+  overflow: hidden;
+  color: var(--eh-faint);
+  font-size: 0.83rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grid-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+/* Round glass arrow, like TickPick's blue circle */
+.grid-card__go {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--eh-btn);
+  color: var(--eh-on-btn);
+  box-shadow: var(--eh-btn-shadow);
+  transition: transform 0.35s var(--eh-ease-spring);
+}
+
+.grid-card:hover .grid-card__go {
+  transform: translateX(3px) scale(1.06);
+}
+
+.grid-card__go svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid-card,
+  .grid-card__media img,
+  .grid-card__go {
+    transition: none;
+  }
+
+  .grid-card:hover,
+  .grid-card:hover .grid-card__media img,
+  .grid-card:hover .grid-card__go {
+    transform: none;
+  }
+}

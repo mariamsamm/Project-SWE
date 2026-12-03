@@ -5,15 +5,27 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>EventHub</title>
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0b0a12" />
-    <!-- Dark from the very first frame, so pages never flash white while loading -->
+    <!-- Apply the saved light/dark mode before the page shows, so it never flashes -->
+    <script>
+      try {
+        if (localStorage.getItem("eventhub.theme") === "light") {
+          document.documentElement.dataset.theme = "light"
+        }
+      } catch {}
+    </script>
     <style>
       html,
       body {
         margin: 0;
         background: #0b0a12;
         color: #f4f2fa;
+      }
+      html[data-theme="light"],
+      html[data-theme="light"] body {
+        background: #f3f3f7;
+        color: #14131b;
       }
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />

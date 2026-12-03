@@ -18,7 +18,7 @@
   gap: 12px;
   height: 68px;
   padding: 0 8px 0 28px;
-  border: 1px solid rgb(255 255 255 / 14%);
+  border: 1px solid rgb(var(--eh-ink) / 14%);
   border-radius: 999px;
   background: rgb(26 24 36 / 72%);
   backdrop-filter: blur(20px);
@@ -75,7 +75,7 @@
   padding: 8px;
   border: 1px solid var(--eh-glass-border);
   border-radius: 24px;
-  background: rgb(20 18 28 / 92%);
+  background: var(--eh-card);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   box-shadow: var(--eh-glass-shadow);
@@ -106,7 +106,7 @@
 
 .event-search__results a:hover,
 .event-search__results a:focus-visible {
-  background: rgb(255 255 255 / 8%);
+  background: rgb(var(--eh-ink) / 8%);
 }
 
 .event-search__results img {

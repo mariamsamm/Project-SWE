@@ -331,12 +331,12 @@
 
 .trend--up {
   background: rgb(61 255 143 / 14%);
-  color: #8dffc0;
+  color: var(--eh-ok-ink);
 }
 
 .trend--down {
   background: rgb(255 61 127 / 14%);
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
 }
 
 /* Seats filled */
@@ -704,7 +704,7 @@
   padding: 8px 10px;
   border-radius: 8px;
   background: rgb(255 61 127 / 14%);
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
   font-size: 0.85rem;
   line-height: 1.45;
 }
@@ -811,7 +811,7 @@
   padding: 14px 16px;
   border-radius: 14px;
   background: var(--eh-surface-2);
-  color: #fff;
+  color: var(--eh-on-btn);
   box-shadow: 0 12px 30px rgb(0 0 0 / 25%);
   animation: toast-in 0.25s ease;
 }
@@ -822,8 +822,8 @@
   height: 28px;
   border: 0;
   border-radius: 50%;
-  background: rgb(255 255 255 / 15%);
-  color: #fff;
+  background: rgb(var(--eh-ink) / 15%);
+  color: var(--eh-on-btn);
   cursor: pointer;
 }
 
@@ -863,7 +863,7 @@
 
 .status-badge--published {
   background: rgb(61 255 143 / 14%);
-  color: #8dffc0;
+  color: var(--eh-ok-ink);
 }
 
 .status-badge--pending_review {
@@ -878,7 +878,7 @@
 
 .organizer .status-badge--rejected {
   background: rgb(255 61 127 / 14%);
-  color: #ff8fb5;
+  color: var(--eh-bad-ink);
 }
 
 /* Smaller screens */
@@ -956,7 +956,7 @@ body:has(.organizer) .page-back button,
 body:has(.ce-gate-page) .page-back button {
   border-color: transparent;
   background: var(--eh-btn);
-  color: #fff;
+  color: var(--eh-on-btn);
   box-shadow: var(--eh-btn-shadow);
 }
 
@@ -978,12 +978,12 @@ body:has(.ce-gate-page) .page-back button {
 }
 
 .organizer-sidebar__link:hover {
-  background: rgb(255 255 255 / 6%);
+  background: rgb(var(--eh-ink) / 6%);
 }
 
 .organizer-sidebar__link[aria-current="page"] {
   background: var(--eh-btn);
-  color: #fff;
+  color: var(--eh-on-btn);
   box-shadow: var(--eh-btn-shadow);
 }
 
@@ -994,7 +994,7 @@ body:has(.ce-gate-page) .page-back button {
 .organizer-event,
 .organizer-table-wrap {
   border: 1px solid var(--eh-glass-border);
-  background: rgb(20 18 28 / 72%);
+  background: var(--eh-card);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   box-shadow: 0 12px 30px rgb(0 0 0 / 30%);
@@ -1023,7 +1023,7 @@ body:has(.ce-gate-page) .page-back button {
 .organizer-btn--primary {
   border-color: transparent;
   background: var(--eh-btn);
-  color: #fff;
+  color: var(--eh-on-btn);
   box-shadow: var(--eh-btn-shadow);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -1040,7 +1040,7 @@ body:has(.ce-gate-page) .page-back button {
 
 .organizer-btn:hover,
 .staff-icon-btn:hover:not(:disabled) {
-  background: rgb(255 255 255 / 8%);
+  background: rgb(var(--eh-ink) / 8%);
   transform: translateY(-1px);
 }
 
@@ -1052,7 +1052,7 @@ body:has(.ce-gate-page) .page-back button {
 }
 
 .organizer-table thead th {
-  background: rgb(255 255 255 / 4%);
+  background: rgb(var(--eh-ink) / 4%);
 }
 
 .confirm-modal {
