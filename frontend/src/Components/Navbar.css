@@ -1,337 +1,181 @@
+/* Floating glass navbar */
+
 .site-header {
   position: sticky;
-  top: 12px;
+  top: 16px;
   z-index: 50;
   width: min(1320px, calc(100% - 32px));
-  margin: 12px auto 0;
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 8px 24px rgb(24 36 53 / 10%);
+  margin: 16px auto 0;
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 26px;
+  background: var(--eh-glass);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: var(--eh-glass-shadow);
+  color: var(--eh-text);
 }
 
 .site-nav {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: clamp(12px, 3vw, 40px);
-  min-height: 72px;
-  padding: 12px clamp(14px, 3vw, 32px);
+  gap: 16px;
+  min-height: 76px;
+  padding: 10px 14px 10px 28px;
 }
 
 .site-brand {
-  color: #182435;
-  font-family: Georgia, serif;
-  font-size: clamp(1.4rem, 3vw, 2rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  justify-self: start;
+  color: var(--eh-text);
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
   text-decoration: none;
 }
 
 .site-brand span {
-  color: #754369;
+  color: var(--eh-accent);
 }
 
-.site-search {
+/* Explore / My tickets / Create pill */
+
+.site-tabs {
   position: relative;
-  min-width: 0;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 6%);
 }
 
-.site-search__label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+.site-tabs__tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  color: var(--eh-muted);
+  font-weight: 600;
+  text-decoration: none;
   white-space: nowrap;
 }
 
-.site-search input {
-  width: 100%;
-  min-height: 46px;
-  padding: 10px 18px;
-  border: 1px solid #d5dce5;
-  border-radius: 999px;
-  background: #f6f7f9;
-  color: #182435;
+.site-tabs__tab:hover {
+  color: var(--eh-text);
 }
 
-.site-search__results {
+.site-tabs__tab.is-active {
+  color: #fff;
+}
+
+/* The glass pill that slides to the selected tab */
+.site-tabs__pill {
   position: absolute;
-  inset: calc(100% + 8px) 0 auto;
-  max-height: min(320px, 45vh);
-  overflow: auto;
-  padding: 6px;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 12px 32px rgb(24 36 53 / 18%);
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: var(--eh-btn);
+  box-shadow: var(--eh-btn-shadow);
+  pointer-events: none;
 }
 
-.site-search__results ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.site-tabs__pill.is-animated {
+  transition:
+    transform 0.45s var(--eh-ease-spring),
+    width 0.45s var(--eh-ease-spring);
 }
 
-.site-search__results p {
-  margin: 0;
-  padding: 12px;
-}
+/* Sign up / Log in / Log out */
 
-.site-search__results a {
-  display: grid;
-  gap: 4px;
-  padding: 12px;
-  border-radius: 8px;
-  color: #182435;
-  text-decoration: none;
-}
-
-.site-search__results a:hover,
-.site-search__results a:focus-visible {
-  background: #fff0cf;
-  outline-offset: -3px;
-}
-
-.site-search__results span {
-  color: #536174;
-  font-size: 0.875rem;
+.site-nav__actions {
+  display: flex;
+  justify-self: end;
+  align-items: center;
+  gap: 18px;
 }
 
 .site-nav__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 8px 18px;
-  border-radius: 999px;
-  background: #efba42;
-  color: #201908;
-  font-weight: 700;
+  color: var(--eh-muted);
   text-decoration: none;
 }
 
 .site-nav__link:hover {
-  background: #ffd378;
-}
-
-html {
-  scroll-padding-top: 110px;
-}
-
-@media (max-width: 600px) {
-  .site-header {
-    top: 8px;
-    width: calc(100% - 16px);
-    margin-top: 8px;
-  }
-
-  .site-nav {
-    grid-template-columns: 1fr auto;
-    gap: 8px 12px;
-  }
-
-  .site-search {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-
-  html {
-    scroll-padding-top: 140px;
-  }
-}
-
-.site-nav__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px 16px;
+  color: var(--eh-text);
 }
 
 .site-nav__button {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  padding: 8px 16px;
+  min-height: 48px;
+  padding: 0 24px;
   border: 0;
   border-radius: 999px;
-  background: #ffcf70;
-  color: #182435;
+  background: var(--eh-btn);
+  color: #fff;
+  box-shadow: var(--eh-btn-shadow);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.site-nav__button:hover {
+  background: var(--eh-btn-hover);
+  transform: scale(1.05);
+}
+
+/* Phones: tabs move to their own row */
 @media (max-width: 760px) {
   .site-nav {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "brand actions"
+      "tabs tabs";
+    padding: 10px 12px 12px 20px;
+  }
+
+  .site-brand {
+    grid-area: brand;
+    font-size: 1.8rem;
   }
 
   .site-nav__actions {
-    justify-content: flex-start;
-  }
-}
-
-/* "Create event" button and the organizer pop-up */
-
-.site-nav__create {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 8px 18px;
-  border: 2px solid #754369;
-  border-radius: 999px;
-  background: #fff;
-  color: #754369;
-  font: inherit;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.site-nav__create span {
-  font-size: 1.2rem;
-  line-height: 1;
-}
-
-.site-nav__create:hover,
-.site-nav__create[aria-expanded="true"] {
-  background: #754369;
-  color: #fff;
-}
-
-.create-gate {
-  position: relative;
-}
-
-.create-gate__panel {
-  position: absolute;
-  top: calc(100% + 12px);
-  right: 0;
-  z-index: 60;
-  width: min(340px, calc(100vw - 32px));
-  padding: 22px;
-  border-radius: 20px;
-  background: #fff;
-  box-shadow: 0 18px 48px rgb(24 36 53 / 22%);
-  animation: gate-in 0.18s ease;
-}
-
-.create-gate__panel::before {
-  position: absolute;
-  top: -7px;
-  right: 34px;
-  width: 14px;
-  height: 14px;
-  background: #fff;
-  content: "";
-  transform: rotate(45deg);
-}
-
-@keyframes gate-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-}
-
-.organizer-gate {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
-  color: #182435;
-  text-align: left;
-}
-
-.organizer-gate__icon {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  background: #f1e6ef;
-  color: #754369;
-}
-
-.organizer-gate__icon svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.organizer-gate h2 {
-  margin: 6px 0 0;
-  font-family: Georgia, serif;
-  font-size: 1.35rem;
-  font-weight: 600;
-}
-
-.organizer-gate p {
-  margin: 0;
-  color: #536174;
-  line-height: 1.55;
-}
-
-.organizer-gate__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.organizer-gate__primary,
-.organizer-gate__secondary {
-  min-height: 42px;
-  padding: 8px 18px;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.organizer-gate__primary {
-  border: 0;
-  background: #efba42;
-  color: #201908;
-}
-
-.organizer-gate__primary:hover {
-  background: #ffd378;
-}
-
-.organizer-gate__secondary {
-  border: 1px solid #c8d0dc;
-  background: #fff;
-  color: #35445a;
-}
-
-.organizer-gate__secondary:hover {
-  background: #f6f7f9;
-}
-
-@media (max-width: 600px) {
-  .create-gate {
-    position: static;
+    grid-area: actions;
+    gap: 12px;
   }
 
-  .create-gate__panel {
-    right: 8px;
-    left: 8px;
-    width: auto;
+  .site-tabs {
+    grid-area: tabs;
+    justify-content: center;
   }
 
-  .create-gate__panel::before {
-    display: none;
+  .site-tabs__tab {
+    flex: 1;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 12px;
+  }
+
+  .site-nav__button {
+    min-height: 42px;
+    padding: 0 18px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .create-gate__panel {
-    animation: none;
+  .site-tabs__pill.is-animated,
+  .site-nav__button {
+    transition: none;
+  }
+
+  .site-nav__button:hover {
+    transform: none;
   }
 }

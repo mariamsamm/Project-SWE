@@ -1,50 +1,70 @@
-import { useEffect, useState } from "react"
-import { getEvents } from "../services/eventService"
+import { useRef, useState } from "react"
 import { logout } from "../services/authService"
-import CreateEventButton from "./CreateEventButton"
 import { useSession } from "../hooks/useSession"
 import { currentPathWithSearch, pageUrl } from "../utils/navigation"
+import SlidingPill from "./SlidingPill"
 import "./Navbar.css"
+
+// How long the pill slides before the next page opens (ms).
+const SLIDE_MS = 260
+
+/**
+ * Tabs in the middle of the floating navbar (like TickPick's Buy / Sell / Create).
+ * Each role sees its own tabs. "Create" stays organizer-only.
+ */
+function getTabs(session, page) {
+  const tabs = [{ label: "Explore", href: "/", active: !page }]
+
+  if (session?.role === "ORGANIZER") {
+    tabs.push({
+      label: "Dashboard",
+      href: pageUrl("organizer"),
+      active: ["organizer", "manage-event", "check-in"].includes(page),
+    })
+    tabs.push({
+      label: "Create",
+      href: pageUrl("create-event"),
+      active: page === "create-event",
+    })
+  } else if (session?.role === "ADMIN") {
+    tabs.push({
+      label: "Admin",
+      href: pageUrl("admin"),
+      active: page?.startsWith("admin") || page === "review-event",
+    })
+  } else {
+    tabs.push({
+      label: "My tickets",
+      href: session
+        ? pageUrl("registrations")
+        : pageUrl("login", { next: pageUrl("registrations") }),
+      active: page === "registrations" || page === "ticket",
+    })
+  }
+
+  return tabs
+}
 
 function Navbar() {
   const session = useSession()
-  const [query, setQuery] = useState("")
-  const [events, setEvents] = useState([])
-  const [searchStatus, setSearchStatus] = useState("loading")
-  const normalizedQuery = query.trim().toLowerCase()
+  const page = new URLSearchParams(window.location.search).get("page")
+  const tabs = getTabs(session, page)
 
-  useEffect(() => {
-    let active = true
+  const [selected, setSelected] = useState(() => tabs.findIndex((tab) => tab.active))
+  const tabsRef = useRef(null)
+  const tabRefs = useRef([])
 
-    async function loadEvents() {
-      try {
-        const data = await getEvents()
+  function openTab(event, index, href) {
+    // Let ctrl/cmd-click open a new browser tab as usual.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
+    if (index === selected) return
 
-        if (active) {
-          setEvents(data)
-          setSearchStatus("ready")
-        }
-      } catch {
-        if (active) setSearchStatus("error")
-      }
-    }
+    event.preventDefault()
+    setSelected(index)
 
-    loadEvents()
-
-    return () => {
-      active = false
-    }
-  }, [])
-
-  const results = normalizedQuery
-    ? events
-        .filter((event) =>
-          `${event.title} ${event.location ?? ""}`
-            .toLowerCase()
-            .includes(normalizedQuery)
-        )
-        .slice(0, 6)
-    : []
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    setTimeout(() => window.location.assign(href), reduceMotion ? 0 : SLIDE_MS)
+  }
 
   return (
     <header className="site-header">
@@ -53,100 +73,51 @@ function Navbar() {
           Event<span>Hub</span>
         </a>
 
-        <div
-          className="site-search"
-          role="search"
-          aria-label="Search events"
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget)) setQuery("")
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              e.currentTarget.querySelector("input").focus()
-              setQuery("")
-            }
-          }}
-        >
-          <label className="site-search__label" htmlFor="event-search">
-            Search by event or venue
-          </label>
-          <input
-            id="event-search"
-            type="search"
-            value={query}
-            placeholder="Search for events…"
-            onChange={(e) => setQuery(e.target.value)}
+        <div className="site-tabs" ref={tabsRef}>
+          {tabs.map((tab, index) => (
+            <a
+              key={tab.label}
+              ref={(element) => {
+                tabRefs.current[index] = element
+              }}
+              className={index === selected ? "site-tabs__tab is-active" : "site-tabs__tab"}
+              href={tab.href}
+              aria-current={tab.active ? "page" : undefined}
+              onClick={(event) => openTab(event, index, tab.href)}
+            >
+              {tab.label}
+            </a>
+          ))}
+          <SlidingPill
+            containerRef={tabsRef}
+            itemRefs={tabRefs}
+            index={selected}
+            className="site-tabs__pill"
           />
-
-          {normalizedQuery && (
-            <div className="site-search__results">
-              {searchStatus === "loading" && <p role="status">Loading events…</p>}
-              {searchStatus === "error" && (
-                <p role="status">Search is unavailable. Try browsing Events.</p>
-              )}
-              {searchStatus === "ready" && results.length === 0 && (
-                <p role="status">No matching events.</p>
-              )}
-
-              {results.length > 0 && (
-                <ul aria-label="Matching events">
-                  {results.map((event) => (
-                    <li key={event.id}>
-                      <a href={`/?event=${encodeURIComponent(event.id)}`}>
-                        <strong>{event.title}</strong>
-                        <span>{event.location}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
         </div>
 
         <div className="site-nav__actions">
-          <a className="site-nav__link" href="/#upcoming-events">
-            Home
-          </a>
-
-          <CreateEventButton />
-
           {session ? (
-            <>
-              {session.role === "ORGANIZER" ? (
-                <a className="site-nav__link" href={pageUrl("organizer")}>
-                  Dashboard
-                </a>
-              ) : session.role === "ADMIN" ? (
-                <a className="site-nav__link" href={pageUrl("admin")}>
-                  Admin
-                </a>
-              ) : (
-                <a className="site-nav__link" href={pageUrl("registrations")}>
-                  My registrations
-                </a>
-              )}
-              <button
-                type="button"
-                className="site-nav__button"
-                onClick={() => {
-                  logout()
-                  window.location.assign("/")
-                }}
-              >
-                Log out
-              </button>
-            </>
+            <button
+              type="button"
+              className="site-nav__button"
+              onClick={() => {
+                logout()
+                window.location.assign("/")
+              }}
+            >
+              Log out
+            </button>
           ) : (
             <>
+              <a className="site-nav__link" href={pageUrl("signup")}>
+                Sign up
+              </a>
               <a
-                className="site-nav__link"
+                className="site-nav__button"
                 href={pageUrl("login", { next: currentPathWithSearch() })}
               >
                 Log in
-              </a>
-              <a className="site-nav__button" href={pageUrl("signup")}>
-                Sign up
               </a>
             </>
           )}
