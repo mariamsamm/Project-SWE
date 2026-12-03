@@ -1,0 +1,67 @@
+/* Round glass sun / moon button. The icons spin and swap when you click. */
+.theme-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 50%;
+  background: rgb(var(--eh-ink) / 6%);
+  color: var(--eh-text);
+  cursor: pointer;
+  transition:
+    transform 0.35s var(--eh-ease-spring),
+    background 0.25s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--eh-btn-hover);
+  transform: scale(1.06);
+}
+
+.theme-toggle:active {
+  transform: scale(0.92);
+}
+
+.theme-toggle svg {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    transform 0.5s var(--eh-ease-spring),
+    opacity 0.3s ease;
+}
+
+.theme-toggle__sun {
+  color: #ffd33d;
+}
+
+.theme-toggle__moon {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
+}
+
+.theme-toggle.is-light .theme-toggle__sun {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.4);
+}
+
+.theme-toggle.is-light .theme-toggle__moon {
+  opacity: 1;
+  transform: none;
+}
+
+@media (max-width: 760px) {
+  .theme-toggle {
+    width: 42px;
+    height: 42px;
+  }
+}
