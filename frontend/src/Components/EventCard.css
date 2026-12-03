@@ -1,0 +1,123 @@
+/* Compact glossy event card (TickPick-style row card) */
+
+.event-carousel .event-card,
+.event-card {
+  display: flex;
+  flex: 0 0 380px;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 14px;
+  overflow: visible;
+  border: 1px solid var(--eh-border);
+  border-radius: 22px;
+  background: var(--eh-surface);
+  color: var(--eh-text);
+  text-decoration: none;
+  scroll-snap-align: start;
+  transition:
+    transform 0.4s var(--eh-ease-spring),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.event-card:hover,
+.event-card:focus-visible {
+  border-color: rgb(255 255 255 / 30%);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 50%);
+  transform: translateY(-4px);
+}
+
+.event-card__thumb {
+  display: block;
+  flex-shrink: 0;
+  width: 84px;
+  height: 84px;
+  border-radius: 16px;
+  background: var(--eh-surface-2);
+  object-fit: cover;
+}
+
+.event-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.event-card__title {
+  overflow: hidden;
+  font-size: 1.05rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event-card__date {
+  overflow: hidden;
+  color: var(--eh-faint);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #22202c;
+  color: var(--eh-muted);
+  font-size: 0.75rem;
+}
+
+.chip--accent {
+  background: rgb(198 255 61 / 14%);
+  color: var(--eh-accent);
+  font-weight: 600;
+}
+
+.chip--hot {
+  background: rgb(255 61 127 / 18%);
+  color: #ff8fb5;
+  font-weight: 600;
+}
+
+.event-card__arrow {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--eh-faint);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 600px) {
+  .event-carousel .event-card,
+  .event-card {
+    flex-basis: 88%;
+  }
+
+  .event-card__thumb {
+    width: 68px;
+    height: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-card {
+    transition: none;
+  }
+
+  .event-card:hover {
+    transform: none;
+  }
+}

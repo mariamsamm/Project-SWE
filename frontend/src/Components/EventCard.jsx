@@ -1,41 +1,57 @@
+import "./EventCard.css"
+
+/** Lowest ticket price, or null when the event has no ticket types. */
+function lowestPrice(event) {
+  const prices = (event.ticketCategories ?? []).map((ticket) => ticket.price)
+  return prices.length ? Math.min(...prices) : null
+}
+
 function EventCard({ event }) {
   const formattedDate = new Date(event.startDate).toLocaleString("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
     timeZone: "Africa/Cairo",
   })
 
+  const price = lowestPrice(event)
+  const seatsLeft = event.seatsLeft
+  const soldOut = seatsLeft === 0
+  const almostGone = seatsLeft > 0 && seatsLeft <= 25
+
   return (
-    <article className="event-card">
-      <div className="event-card__poster">
-        <img
-          src={event.imageUrl}
-          alt=""
-          loading="lazy"
-        />
-        <span className="event-card__category">
-          {event.category}
-        </span>
-      </div>
+    <a
+      className="event-card"
+      href={`/?event=${encodeURIComponent(event.id)}`}
+      aria-label={`View tickets for ${event.title}`}
+    >
+      {event.imageUrl ? (
+        <img className="event-card__thumb" src={event.imageUrl} alt="" loading="lazy" />
+      ) : (
+        <span className="event-card__thumb" aria-hidden="true" />
+      )}
 
-      <div className="event-card__content">
-        <h3>{event.title}</h3>
-        <a
-  className="event-card__action"
-  href={`/?event=${encodeURIComponent(event.id)}`}
-  aria-label={`View tickets for ${event.title}`}
->
-  View tickets
-</a>
-
-        <time dateTime={event.startDate}>
-          {formattedDate} · Cairo time
+      <span className="event-card__body">
+        <strong className="event-card__title">{event.title}</strong>
+        <time className="event-card__date" dateTime={event.startDate}>
+          {formattedDate} · {event.location}
         </time>
 
-        <p className="event-card__location">{event.location}</p>
-        <p className="event-card__description">{event.description}</p>
-      </div>
-    </article>
+        <span className="event-card__chips">
+          {event.category && <span className="chip chip--accent">{event.category}</span>}
+          {price !== null && (
+            <span className="chip">{price === 0 ? "Free" : `from ${price} EGP`}</span>
+          )}
+          {soldOut && <span className="chip chip--hot">Sold out</span>}
+          {almostGone && <span className="chip chip--hot">{seatsLeft} left</span>}
+        </span>
+      </span>
+
+      <svg className="event-card__arrow" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m10 6 6 6-6 6" />
+      </svg>
+    </a>
   )
 }
 
