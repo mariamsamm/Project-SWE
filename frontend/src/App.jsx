@@ -38,8 +38,10 @@ function AccountDialog({ children, onClose, title }) {
         onClose()
       }}
     >
-      <button type="button" onClick={onClose}>
-        Close
+      <button type="button" className="dialog-close" aria-label="Close" onClick={onClose}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
       </button>
       {children}
     </dialog>
