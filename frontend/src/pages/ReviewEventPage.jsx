@@ -52,7 +52,7 @@ const DONE_TEXT = {
 }
 
 function initials(name) {
-  return name
+  return String(name || "?")
     .split(" ")
     .map((word) => word[0])
     .join("")

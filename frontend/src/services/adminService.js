@@ -122,9 +122,39 @@ export async function getReports() {
   return api(`${base()}/reports`)
 }
 
+/**
+ * One event for the review page, with its organizer and review history.
+ * (The admin event endpoint has no organizer name, so it comes from the user list.)
+ */
 export async function getEventForReview(eventId) {
-  const event = await getOrganizerEvent(eventId)
-  return event ? { ...event, shownStatus: effectiveStatus(event) } : null
+  const [event, users] = await Promise.all([getOrganizerEvent(eventId), listUsers().catch(() => [])])
+  if (!event) return null
+
+  const nameOf = (id) => users.find((user) => String(user.id) === String(id))?.name ?? "Unknown"
+  const owner = users.find((user) => String(user.id) === String(event.organizerId))
+  const reviews = event.submittedAt
+    ? await api(`${base()}/events/${event.id}/reviews`)
+        .then((list) =>
+          list
+            .map((review) => ({
+              id: review.id,
+              decision: FROM_BACKEND[review.decision] ?? review.decision,
+              feedback: review.feedback ?? "",
+              reviewedAt: review.reviewedAt,
+              reviewerName: nameOf(review.adminId),
+            }))
+            .sort((a, b) => String(a.reviewedAt).localeCompare(String(b.reviewedAt)))
+        )
+        .catch(() => [])
+    : []
+
+  return {
+    ...event,
+    organizerName: event.organizerName ?? owner?.name ?? "Unknown organizer",
+    organizerEmail: event.organizerEmail ?? owner?.email ?? "",
+    reviews,
+    shownStatus: effectiveStatus(event),
+  }
 }
 
 /** Ids of the other events still waiting for a review. */
