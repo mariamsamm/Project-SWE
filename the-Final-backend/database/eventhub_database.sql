@@ -308,6 +308,30 @@ CREATE TABLE seats (
     CONSTRAINT chk_seats_status CHECK (status IN ('AVAILABLE', 'HELD', 'BOOKED'))
 );
 
+-- ---------------------------------------------------------------------
+-- 16. user_history: one row for every action a user does on the website
+--     (login, register for an event, create an event ...). The backend
+--     fills it automatically and the history endpoints read it.
+--     Matches history/model/UserHistory.java.
+-- ---------------------------------------------------------------------
+CREATE TABLE user_history (
+    id           BIGINT       NOT NULL AUTO_INCREMENT,
+    user_id      BIGINT       NOT NULL,
+    role         VARCHAR(20)  NOT NULL,
+    action       VARCHAR(50)  NOT NULL,
+    description  VARCHAR(500) NOT NULL,
+    http_method  VARCHAR(10)  NOT NULL,
+    endpoint     VARCHAR(255) NOT NULL,
+    status_code  INT          NOT NULL,
+    is_success   BOOLEAN      NOT NULL,
+    ip_address   VARCHAR(64),
+    user_agent   VARCHAR(255),
+    created_at   DATETIME     NOT NULL,
+    PRIMARY KEY (id),
+    KEY idx_user_history_user_time (user_id, created_at),
+    KEY idx_user_history_action (action)
+);
+
 -- =====================================================================
 --  DEMO DATA
 -- =====================================================================
