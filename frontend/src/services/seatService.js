@@ -24,17 +24,19 @@ function toSeatMap(map) {
     enabled: true,
     layout: map.layout,
     perRow: map.seatsPerRow,
+    cols: map.cols ?? null, // set when the organizer drew the layout on a grid
     holdSeconds: map.holdSeconds,
     secondsLeft: map.mySecondsLeft ?? null,
     zones: map.zones.map((zone) => ({ id: zone.ticketCategoryId, name: zone.name, price: Number(zone.price) })),
     rows: map.rows,
-    seats: map.seats.map(([id, zoneId, row, number, status]) => ({
+    seats: map.seats.map(([id, zoneId, row, number, status, col]) => ({
       id,
       zoneId,
       row,
       rowLabel: map.rows[row],
       number,
       status,
+      col: col ?? null,
     })),
   }
 }
@@ -69,15 +71,22 @@ function organizerSeatPath(eventId) {
   return `/api/organizers/${session.id}/events/${encodeURIComponent(eventId)}/seat-map`
 }
 
-/** { enabled, seatsPerRow } */
+/*
+ * The organizer's drawn layout, as sent to / from the backend:
+ * {
+ *   enabled: true,
+ *   rows: 10, cols: 23,                 grid size (walkways included)
+ *   aisleCols: [7, 15], aisleRows: [4], walkway columns / rows (0-based)
+ *   sections: ["Front Stalls", "Balcony"],   ticket type names
+ *   grid: ["0000000.0000000.0000000", …]      one text per row: a digit = section number, "." = no seat
+ * }
+ */
+
+/** The saved layout of an event, or { enabled: false }. */
 export async function getSeatMapSettings(eventId) {
   return api(organizerSeatPath(eventId))
 }
 
-export async function saveSeatMapSettings(eventId, { enabled, seatsPerRow }) {
-  return api(organizerSeatPath(eventId), {
-    method: "PUT",
-    // 4 to 40 seats per row, like the backend rule.
-    body: { enabled, seatsPerRow: Math.min(40, Math.max(4, Number(seatsPerRow) || 20)) },
-  })
+export async function saveSeatMapSettings(eventId, layout) {
+  return api(organizerSeatPath(eventId), { method: "PUT", body: layout })
 }
