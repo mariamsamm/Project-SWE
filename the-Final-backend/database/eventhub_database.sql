@@ -235,6 +235,78 @@ LEFT JOIN registrations r      ON r.event_id = e.id
 LEFT JOIN registration_items i ON i.registration_id = r.id
 GROUP BY e.id, e.organizer_id, e.name, e.status, e.capacity;
 
+-- ---------------------------------------------------------------------
+-- 12. seat_maps: the hall an organizer drew for a theatre event
+--     (Create event -> Tickets -> Theatre seat map). One per event.
+--     The drawing is a grid of row_count x column_count places.
+--     Matches seating/model/SeatMap.java.
+-- ---------------------------------------------------------------------
+CREATE TABLE seat_maps (
+    id            BIGINT      NOT NULL AUTO_INCREMENT,
+    event_id      BIGINT      NOT NULL,
+    layout        VARCHAR(20) NOT NULL DEFAULT 'THEATRE',
+    row_count     INT         NOT NULL,
+    column_count  INT         NOT NULL,
+    created_at    DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_seat_maps_event (event_id),
+    CONSTRAINT fk_seat_maps_event FOREIGN KEY (event_id) REFERENCES events (id) ON DELETE CASCADE,
+    CONSTRAINT chk_seat_maps_size CHECK (row_count BETWEEN 1 AND 40 AND column_count BETWEEN 2 AND 50)
+);
+
+-- ---------------------------------------------------------------------
+-- 13. seat_walkway_columns: grid columns that are walkways (the gaps
+--     between the left wing, middle and right wing).
+--     Matches @ElementCollection "walkwayColumns" in SeatMap.java.
+-- ---------------------------------------------------------------------
+CREATE TABLE seat_walkway_columns (
+    seat_map_id   BIGINT NOT NULL,
+    column_index  INT    NOT NULL,
+    PRIMARY KEY (seat_map_id, column_index),
+    CONSTRAINT fk_walkway_columns_map FOREIGN KEY (seat_map_id) REFERENCES seat_maps (id) ON DELETE CASCADE
+);
+
+-- ---------------------------------------------------------------------
+-- 14. seat_rows: rows of a seat map from the stage (row_index 0) back.
+--     Walkway rows have no seats and no label; other rows are A, B, C ...
+--     Matches seating/model/SeatRow.java.
+-- ---------------------------------------------------------------------
+CREATE TABLE seat_rows (
+    id           BIGINT     NOT NULL AUTO_INCREMENT,
+    seat_map_id  BIGINT     NOT NULL,
+    row_index    INT        NOT NULL,
+    label        VARCHAR(4) NULL,
+    is_walkway   BOOLEAN    NOT NULL DEFAULT FALSE,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_seat_rows_place (seat_map_id, row_index),
+    CONSTRAINT fk_seat_rows_map FOREIGN KEY (seat_map_id) REFERENCES seat_maps (id) ON DELETE CASCADE
+);
+
+-- ---------------------------------------------------------------------
+-- 15. seats: one chair. Its section is a ticket type (that sets the price).
+--     column_index = place in the drawn grid, seat_number = number on the ticket.
+--     Status flow: AVAILABLE -> HELD (10 minutes, held_by) -> BOOKED (registration_id)
+--     Matches seating/model/Seat.java.
+-- ---------------------------------------------------------------------
+CREATE TABLE seats (
+    id                  BIGINT      NOT NULL AUTO_INCREMENT,
+    seat_row_id         BIGINT      NOT NULL,
+    ticket_category_id  BIGINT      NOT NULL,
+    column_index        INT         NOT NULL,
+    seat_number         INT         NOT NULL,
+    status              VARCHAR(10) NOT NULL DEFAULT 'AVAILABLE',
+    held_by             BIGINT      NULL,
+    held_until          DATETIME    NULL,
+    registration_id     BIGINT      NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_seats_place (seat_row_id, column_index),
+    KEY idx_seats_status (status, held_until),
+    CONSTRAINT fk_seats_row          FOREIGN KEY (seat_row_id)        REFERENCES seat_rows (id)         ON DELETE CASCADE,
+    CONSTRAINT fk_seats_section      FOREIGN KEY (ticket_category_id) REFERENCES ticket_categories (id) ON DELETE CASCADE,
+    CONSTRAINT fk_seats_held_by      FOREIGN KEY (held_by)            REFERENCES users (id)             ON DELETE SET NULL,
+    CONSTRAINT fk_seats_registration FOREIGN KEY (registration_id)    REFERENCES registrations (id)     ON DELETE SET NULL,
+    CONSTRAINT chk_seats_status CHECK (status IN ('AVAILABLE', 'HELD', 'BOOKED'))
+);
 
 -- =====================================================================
 --  DEMO DATA
