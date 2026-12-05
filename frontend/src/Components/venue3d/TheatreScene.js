@@ -94,7 +94,7 @@ export default class TheatreScene {
 
   /** Build the hall for this seat map (only when the layout changes). */
   setLayout(map, title) {
-    const key = `${map.seats.length}-${map.perRow}-${map.rows.length}-${title}`
+    const key = `${map.cols ?? map.perRow}|${map.rows.join(",")}|${title}|${map.seats.map((seat) => `${seat.id}:${seat.col ?? seat.number}`).join(",")}`
     if (key === this.layoutKey) return
     this.layoutKey = key
     if (this.world) {

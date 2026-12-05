@@ -1,16 +1,15 @@
 // Turns the event's seat map (rows × seats per row, split into price zones)
 // into real 3D positions: curved rows around the stage, each row a bit higher.
-import { column, rowInfo } from "../seatLayout"
+import { mapWidth, rowInfo, seatX } from "../seatLayout"
 
 const SEAT_W = 0.6 // seat to seat along a row
 const ROW_D = 0.95 // row to row
 const RISE = 0.24 // each row is higher than the one in front
-const AISLE = 1.1 // middle aisle width
 const ZONE_GAP = 0.7 // walkway between price zones
 const CENTRE_Z = -3 // rows curve around this point (just behind the stage edge)
 
 /**
- * map: { perRow, rows: ["A", "B", …], zones, seats: [{ id, row, number, zoneId }] }
+ * map: { perRow or cols, rows: ["A", "B", …], zones, seats: [{ id, row, number, col?, zoneId }] }
  * returns {
  *   seats: [{ id, x, y, z, rot }]   rot = turn so the chair faces the stage
  *   focus: { x, y, z }               the point every seat looks at
@@ -20,17 +19,15 @@ const CENTRE_Z = -3 // rows curve around this point (just behind the stage edge)
  */
 export function theatreLayout(map) {
   const rows = rowInfo(map)
-  const perRow = Math.max(1, map.perRow)
-  const rowLength = (perRow - 1) * SEAT_W + AISLE
+  const rowLength = Math.max(1, mapWidth(map)) * SEAT_W
   // Front row radius: big enough that the whole row fits in a ~140° curve.
   const firstRadius = Math.max(11.5, rowLength / ((140 * Math.PI) / 180))
 
   const seats = map.seats.map((seat) => {
-    const { col, rightSide } = column(seat, perRow)
     const info = rows[seat.row] ?? { gaps: 0 }
     const radius = firstRadius + seat.row * ROW_D + info.gaps * ZONE_GAP
     // distance from the middle of the row (negative = left when you face the stage)
-    const along = col * SEAT_W + (rightSide ? AISLE : 0) - rowLength / 2
+    const along = seatX(seat, map) * SEAT_W - rowLength / 2
     const angle = Math.PI / 2 + along / radius
     const x = -radius * Math.cos(angle)
     const z = CENTRE_Z + radius * Math.sin(angle)

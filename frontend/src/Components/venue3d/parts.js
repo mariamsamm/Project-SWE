@@ -81,7 +81,7 @@ export function buildTheatreStage(group, { width = 24, title = "TONIGHT · LIVE"
   add(new THREE.BoxGeometry(1.2, 13, 1), mat("#2a1a10"), half + 0.6, 6.5, -0.8)
 
   // screen with the event name (glows thanks to bloom)
-  const screenW = Math.min(width * 0.55, 16)
+  const screenW = Math.max(6, Math.min(width - 11, 16)) // fits between the curtains
   const screen = add(
     new THREE.PlaneGeometry(screenW, screenW / 2),
     new THREE.MeshBasicMaterial({ map: textTexture(title.toUpperCase()), toneMapped: false }),

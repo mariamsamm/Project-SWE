@@ -3,7 +3,7 @@ import { useSession } from "../hooks/useSession"
 import { bookSeats, getSeatMap, holdSeats, releaseSeats, SEAT } from "../services/seatService"
 import { formatPrice } from "../utils/format"
 import { currentPathWithSearch, pageUrl } from "../utils/navigation"
-import { column, rowInfo, zoneColor } from "./seatLayout"
+import { mapWidth, rowInfo, seatX, zoneColor } from "./seatLayout"
 import SlidingPill from "./SlidingPill"
 import "./SeatPicker.css"
 
@@ -12,7 +12,6 @@ const SeatView3D = lazy(() => import("./SeatView3D"))
 
 const REFRESH_MS = 5000 // how often the map checks for seats other people took
 const SEAT_GAP = 22 // 2D map: distance between seats
-const AISLE = 26
 const ZONE_GAP = 14
 const PAD = 40
 const STAGE_H = 56
@@ -25,6 +24,16 @@ const HAS_3D = (() => {
     return false
   }
 })()
+
+/** A good first seat to show in 3D: the middle of the row about a third of the way back. */
+function middleSeat(map) {
+  if (!map.seats.length) return null
+  const rowsWithSeats = [...new Set(map.seats.map((seat) => seat.row))].sort((a, b) => a - b)
+  const row = rowsWithSeats[Math.floor(rowsWithSeats.length / 3)]
+  const inRow = map.seats.filter((seat) => seat.row === row)
+  const middle = mapWidth(map) / 2
+  return inRow.reduce((best, seat) => (Math.abs(seatX(seat, map) - middle) < Math.abs(seatX(best, map) - middle) ? seat : best))
+}
 
 function mmss(seconds) {
   const s = Math.max(0, Math.floor(seconds))
@@ -102,7 +111,7 @@ function SeatPicker({ event, initialMap }) {
   const focusSeat =
     seatsById.get(focusId) ??
     mine[mine.length - 1] ??
-    map.seats.find((seat) => seat.row === Math.floor(rows.length / 3) && seat.number === Math.ceil(map.perRow / 2)) ??
+    middleSeat(map) ??
     map.seats[0]
 
   async function run(action) {
@@ -159,15 +168,13 @@ function SeatPicker({ event, initialMap }) {
   }
 
   // ----- 2D map geometry -----
-  const half = Math.ceil(map.perRow / 2)
   const lastGap = rows.length ? rows[rows.length - 1].gaps : 0
-  const width = PAD * 2 + (map.perRow - 1) * SEAT_GAP + AISLE
+  const width = PAD * 2 + mapWidth(map) * SEAT_GAP
   const height = PAD + STAGE_H + 30 + (rows.length - 1) * SEAT_GAP + lastGap * ZONE_GAP + PAD
 
   function seatXY(seat) {
-    const { col, rightSide } = column(seat, map.perRow)
     return {
-      x: PAD + col * SEAT_GAP + (rightSide ? AISLE : 0),
+      x: PAD + seatX(seat, map) * SEAT_GAP,
       y: PAD + STAGE_H + 30 + seat.row * SEAT_GAP + rows[seat.row].gaps * ZONE_GAP,
     }
   }
@@ -301,6 +308,7 @@ function SeatPicker({ event, initialMap }) {
 
                 {map.rows.map((label, index) => {
                   const y = PAD + STAGE_H + 30 + index * SEAT_GAP + rows[index].gaps * ZONE_GAP
+                  if (!label) return null // walkway row
                   return (
                     <g key={label} className="seat-map__row-label">
                       <text x={PAD - 22} y={y} dominantBaseline="central">
@@ -352,14 +360,16 @@ function SeatPicker({ event, initialMap }) {
                     />
                   )
                 })}
-                {/* middle aisle */}
-                <line
-                  className="seat-map__aisle"
-                  x1={PAD + (half - 1) * SEAT_GAP + (SEAT_GAP + AISLE) / 2}
-                  x2={PAD + (half - 1) * SEAT_GAP + (SEAT_GAP + AISLE) / 2}
-                  y1={PAD + STAGE_H + 18}
-                  y2={height - PAD + 10}
-                />
+                {/* middle aisle (simple layouts; drawn layouts show their walkways as gaps) */}
+                {!map.cols && (
+                  <line
+                    className="seat-map__aisle"
+                    x1={PAD + Math.ceil(map.perRow / 2) * SEAT_GAP}
+                    x2={PAD + Math.ceil(map.perRow / 2) * SEAT_GAP}
+                    y1={PAD + STAGE_H + 18}
+                    y2={height - PAD + 10}
+                  />
+                )}
               </svg>
             </div>
           )}
