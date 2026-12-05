@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react"
+import SeatPicker from "../Components/SeatPicker"
 import TicketBooking from "../Components/TicketBooking"
 import { getEvents } from "../services/eventService"
+import { getSeatMap } from "../services/seatService"
 
 function EventDetailsPage({ eventId }) {
   const [event, setEvent] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
+  const [seatMap, setSeatMap] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -15,7 +18,14 @@ function EventDetailsPage({ eventId }) {
         const events = await getEvents()
         const match = events.find((item) => String(item.id) === eventId)
 
-        if (active) setEvent(match ?? null)
+        // Events with a seat map show the seat picker instead of the ticket counter.
+        // If the seat map can't load, the normal ticket counter still works.
+        const map = match ? await getSeatMap(match.id).catch(() => null) : null
+
+        if (active) {
+          setEvent(match ?? null)
+          setSeatMap(map?.enabled ? map : null)
+        }
       } catch {
         if (active) {
           setError("We couldn't load this event. Please try again.")
@@ -40,7 +50,7 @@ function EventDetailsPage({ eventId }) {
       {!loading && !error && !event && <h1>Event not found</h1>}
 
       {!loading && !error && event && (
-        <article className="event-details__card">
+        <article className={seatMap ? "event-details__card has-seat-map" : "event-details__card"}>
           {event.imageUrl && <img src={event.imageUrl} alt="" />}
 
           <div className="event-details__body">
@@ -74,7 +84,11 @@ function EventDetailsPage({ eventId }) {
 
           </div>
 
-          <TicketBooking key={event.id} event={event} />
+          {seatMap ? (
+            <SeatPicker event={event} initialMap={seatMap} />
+          ) : (
+            <TicketBooking key={event.id} event={event} />
+          )}
 
         </article>
       )}
