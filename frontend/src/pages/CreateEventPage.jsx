@@ -5,6 +5,9 @@ import OrganizerSidebar from "../Components/OrganizerSidebar"
 import { EVENT_CATEGORIES, FACILITIES } from "../data/organizerEvents"
 import { useSession } from "../hooks/useSession"
 import { canEditEvent, getOrganizerEvent, saveEvent } from "../services/organizerService"
+import SeatLayoutEditor from "../Components/SeatLayoutEditor"
+import { countSeats, fromPayload, makeLayout } from "../Components/seatEditorModel"
+import { getSeatMapSettings } from "../services/seatService"
 import { formatPrice } from "../utils/format"
 import { pageUrl } from "../utils/navigation"
 import "./OrganizerPages.css"
@@ -26,6 +29,15 @@ const STEP_FIELDS = [
 
 const SAMPLE_COVERS = ["/images/christmas.jpg", "/images/workshop.jpg", "/images/sports1.jpg"]
 const MAX_TICKET_TYPES = 6
+
+// What kind of place the event is in. Only theatres can have the seat map (for now).
+const VENUE_TYPES = [
+  ["THEATRE", "Theatre"],
+  ["ARENA", "Arena or concert hall"],
+  ["STADIUM", "Stadium"],
+  ["OPEN_AIR", "Open-air"],
+  ["OTHER", "Other"],
+]
 const HOUR = 60 * 60 * 1000
 
 /* ---------- date helpers (the form uses <input type="datetime-local">) ---------- */
@@ -76,9 +88,11 @@ function emptyForm() {
     endDate: "",
     registrationDeadline: "",
     approvalMode: "AUTOMATIC",
+    venueType: "OTHER",
     tickets: [newTicket("General Admission")],
     facilities: [],
     imageUrl: "",
+    seatMap: { enabled: false, layout: null },
   }
 }
 
@@ -97,8 +111,24 @@ function formFromEvent(event) {
       ? event.ticketCategories
       : [{ name: "General Admission", price: 0, capacity: event.capacity ?? 50 }]
     ).map((ticket) => newTicket(ticket.name, String(ticket.price), String(ticket.capacity))),
+    venueType: "OTHER", // becomes THEATRE below when the event has a seat map
     facilities: event.facilities ?? [],
     imageUrl: event.imageUrl ?? "",
+    seatMap: { enabled: false, layout: null },
+  }
+}
+
+/** True when the event is in a theatre with the seat map on: ticket types are then sections of the drawn hall. */
+const usesSeatMap = (form) => form.venueType === "THEATRE" && form.seatMap.enabled
+
+/** Ticket capacities = seats painted for each section in the drawn layout. */
+function withPaintedCapacities(form, seatMap) {
+  if (!seatMap.enabled || !seatMap.layout) return { ...form, seatMap }
+  const counts = countSeats(seatMap.layout, form.tickets)
+  return {
+    ...form,
+    seatMap,
+    tickets: form.tickets.map((ticket) => ({ ...ticket, capacity: String(counts[ticket.key] ?? 0) })),
   }
 }
 
@@ -139,7 +169,8 @@ function validate(form) {
     else if (seen.has(name)) errors[`${ticket.key}-name`] = "Use a different name for each ticket type."
     seen.add(name)
     if (ticket.price === "" || Number.isNaN(price) || price < 0) errors[`${ticket.key}-price`] = "Enter 0 or more."
-    if (!Number.isInteger(capacity) || capacity < 1) errors[`${ticket.key}-capacity`] = "At least 1 seat."
+    if (!Number.isInteger(capacity) || capacity < 1)
+      errors[`${ticket.key}-capacity`] = usesSeatMap(form) ? "Paint at least 1 seat for this section." : "At least 1 seat."
     else seats += capacity
   }
   if (seats > 10000) errors.tickets = "The total can't be more than 10,000 seats."
@@ -336,11 +367,17 @@ function CreateEventPage({ eventId: initialId }) {
   useEffect(() => {
     if (!initialId || !isOrganizer) return
     let active = true
-    getOrganizerEvent(initialId).then((event) => {
+    getOrganizerEvent(initialId).then(async (event) => {
       if (!active) return
       if (!event) return setLoadState("missing")
       if (!canEditEvent(event)) return setLoadState("locked")
       const loaded = formFromEvent(event)
+      const seatMap = await getSeatMapSettings(event.id).catch(() => null)
+      if (!active) return
+      if (seatMap?.enabled) {
+        loaded.seatMap = { enabled: true, layout: fromPayload(seatMap, loaded.tickets), wasEnabled: true }
+        loaded.venueType = "THEATRE"
+      }
       setOriginal(event)
       setForm(loaded)
       setSavedSnapshot(JSON.stringify(loaded))
@@ -473,6 +510,15 @@ function CreateEventPage({ eventId: initialId }) {
     setTouched((current) => ({ ...current, registrationDeadline: true }))
   }
 
+  /** Seat map on / off, or a new drawing: ticket capacities follow the painted seats. */
+  function setSeatMap(seatMap) {
+    setForm((current) => {
+      const next = seatMap.enabled && !seatMap.layout ? { ...seatMap, layout: makeLayout(current.tickets) } : seatMap
+      return withPaintedCapacities(current, next)
+    })
+    setFormError("")
+  }
+
   function updateTicket(key, field, value) {
     update(
       "tickets",
@@ -546,6 +592,8 @@ function CreateEventPage({ eventId: initialId }) {
   /* ----- the form ----- */
 
   const totalSeats = form.tickets.reduce((sum, ticket) => sum + (Number(ticket.capacity) || 0), 0)
+  // With a theatre seat map, each ticket type is a section of the hall.
+  const sections = usesSeatMap(form)
   const isEdit = eventId !== null
 
   return (
@@ -722,6 +770,37 @@ function CreateEventPage({ eventId: initialId }) {
                   ))}
                 </div>
 
+                <div className="ce-field">
+                  <span className="ce-field__label" id="ce-venuetype-label">
+                    Venue type
+                  </span>
+                  <div className="ce-chips" role="radiogroup" aria-labelledby="ce-venuetype-label">
+                    {VENUE_TYPES.map(([value, label]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        role="radio"
+                        className="ce-chip ce-chip--toggle"
+                        aria-checked={form.venueType === value}
+                        aria-pressed={form.venueType === value}
+                        onClick={() =>
+                          setForm((current) => ({
+                            ...current,
+                            venueType: value,
+                            // the seat map only works in a theatre
+                            seatMap: value === "THEATRE" ? current.seatMap : { ...current.seatMap, enabled: false },
+                          }))
+                        }
+                      >
+                        <span>{label}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {form.venueType === "THEATRE" && (
+                    <p className="ce-seatmap__hint">Theatres can use a seat map with a 3D view (you'll see it in the Tickets step).</p>
+                  )}
+                </div>
+
                 <div className="ce-grid-2">
                   <Field id="ce-venue" label="Venue" error={showError("venue")}>
                     <input
@@ -810,15 +889,15 @@ function CreateEventPage({ eventId: initialId }) {
 
                 <div className="ce-field">
                   <div className="ce-field__label">
-                    <span>Ticket types</span>
+                    <span>{sections ? "Sections" : "Ticket types"}</span>
                     <span className="ce-field__counter">{totalSeats.toLocaleString("en-GB")} seats in total</span>
                   </div>
 
                   <div className="ce-tickets">
                     <div className="ce-tickets__head" aria-hidden="true">
-                      <span>Name</span>
+                      <span>{sections ? "Section" : "Name"}</span>
                       <span>Price (EGP)</span>
-                      <span>Seats</span>
+                      <span>{sections ? "Seats (painted)" : "Seats"}</span>
                       <span />
                     </div>
                     {form.tickets.map((ticket, index) => (
@@ -872,6 +951,8 @@ function CreateEventPage({ eventId: initialId }) {
                             step="1"
                             inputMode="numeric"
                             value={ticket.capacity}
+                            readOnly={sections}
+                            title={sections ? "Counted from the seats you paint on the seat map" : undefined}
                             onChange={(event) => updateTicket(ticket.key, "capacity", event.target.value)}
                             onBlur={blur(`${ticket.key}-capacity`)}
                           />
@@ -902,9 +983,9 @@ function CreateEventPage({ eventId: initialId }) {
                     <button
                       type="button"
                       disabled={form.tickets.length >= MAX_TICKET_TYPES}
-                      onClick={() => update("tickets", [...form.tickets, newTicket()])}
+                      onClick={() => update("tickets", [...form.tickets, sections ? newTicket("", "0", "0") : newTicket()])}
                     >
-                      + Add ticket type
+                      {sections ? "+ Add section" : "+ Add ticket type"}
                     </button>
                     <button
                       type="button"
@@ -914,6 +995,44 @@ function CreateEventPage({ eventId: initialId }) {
                     </button>
                   </div>
                 </div>
+
+                {form.venueType === "THEATRE" && (
+                  <div className="ce-field">
+                    <span className="ce-field__label" id="ce-seatmap-label">
+                      Seat map <small>(optional add-on)</small>
+                    </span>
+                    <div className="ce-options" role="radiogroup" aria-labelledby="ce-seatmap-label">
+                      {[
+                        [false, "No seat map", "General tickets: people choose how many, not where."],
+                        [true, "Theatre seat map", "People pick their exact seat on a map and see the view in 3D."],
+                      ].map(([value, title, text]) => (
+                        <label key={title} className="ce-option">
+                          <input
+                            type="radio"
+                            name="seatMap"
+                            checked={form.seatMap.enabled === value}
+                            onChange={() => setSeatMap({ ...form.seatMap, enabled: value })}
+                          />
+                          <span className="ce-option__box">
+                            <strong>{title}</strong>
+                            <small>{text}</small>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+
+                    {form.seatMap.enabled && form.seatMap.layout && (
+                      <div className="ce-seatmap">
+                        <SeatLayoutEditor
+                          layout={form.seatMap.layout}
+                          tickets={form.tickets}
+                          title={form.title}
+                          onChange={(layout) => setSeatMap({ ...form.seatMap, layout })}
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
               </fieldset>
             )}
 

@@ -8,6 +8,8 @@ import { api, toBackendDate } from "./api"
 import { getSession, requireSession } from "./authService"
 import { getCategories } from "./eventService"
 import { toBooking, toEvent } from "./mappers"
+import { toPayload } from "../Components/seatEditorModel"
+import { saveSeatMapSettings } from "./seatService"
 
 function organizerPath() {
   const session = requireSession("ORGANIZER")
@@ -170,6 +172,14 @@ export async function saveEvent(form, { submit, eventId = null }) {
     eventId === null || eventId === undefined
       ? await api(`${base}/events`, { method: "POST", body })
       : await api(`${base}/events/${eventId}`, { method: "PUT", body })
+
+  // Seat map on/off (saved before submitting, while the event can still change).
+  // Only when it is on, or was on before, so events without a seat map never call it.
+  // The drawn layout is sent as sections (ticket type names) + one text line per row.
+  if (form.seatMap?.enabled || form.seatMap?.wasEnabled) {
+    const seatMap = form.venueType === "THEATRE" ? form.seatMap : { enabled: false }
+    await saveSeatMapSettings(saved.id, toPayload(seatMap, form.tickets))
+  }
 
   if (submit) return toEvent(await api(`${base}/events/${saved.id}/submit`, { method: "POST" }))
   return toEvent(saved)
