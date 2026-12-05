@@ -5,6 +5,7 @@ import OrganizerSidebar from "../Components/OrganizerSidebar"
 import { EVENT_CATEGORIES, FACILITIES } from "../data/organizerEvents"
 import { useSession } from "../hooks/useSession"
 import { canEditEvent, getOrganizerEvent, saveEvent } from "../services/organizerService"
+import { getSeatMapSettings } from "../services/seatService"
 import { formatPrice } from "../utils/format"
 import { pageUrl } from "../utils/navigation"
 import "./OrganizerPages.css"
@@ -79,6 +80,7 @@ function emptyForm() {
     tickets: [newTicket("General Admission")],
     facilities: [],
     imageUrl: "",
+    seatMap: { enabled: false, seatsPerRow: "20" },
   }
 }
 
@@ -99,6 +101,7 @@ function formFromEvent(event) {
     ).map((ticket) => newTicket(ticket.name, String(ticket.price), String(ticket.capacity))),
     facilities: event.facilities ?? [],
     imageUrl: event.imageUrl ?? "",
+    seatMap: { enabled: false, seatsPerRow: "20" },
   }
 }
 
@@ -336,11 +339,14 @@ function CreateEventPage({ eventId: initialId }) {
   useEffect(() => {
     if (!initialId || !isOrganizer) return
     let active = true
-    getOrganizerEvent(initialId).then((event) => {
+    getOrganizerEvent(initialId).then(async (event) => {
       if (!active) return
       if (!event) return setLoadState("missing")
       if (!canEditEvent(event)) return setLoadState("locked")
       const loaded = formFromEvent(event)
+      const seatMap = await getSeatMapSettings(event.id).catch(() => null)
+      if (!active) return
+      if (seatMap?.enabled) loaded.seatMap = { enabled: true, seatsPerRow: String(seatMap.seatsPerRow), wasEnabled: true }
       setOriginal(event)
       setForm(loaded)
       setSavedSnapshot(JSON.stringify(loaded))
@@ -913,6 +919,52 @@ function CreateEventPage({ eventId: initialId }) {
                       Make it free
                     </button>
                   </div>
+                </div>
+
+                <div className="ce-field">
+                  <span className="ce-field__label" id="ce-seatmap-label">
+                    Seat map <small>(optional add-on)</small>
+                  </span>
+                  <div className="ce-options" role="radiogroup" aria-labelledby="ce-seatmap-label">
+                    {[
+                      [false, "No seat map", "General tickets: people choose how many, not where."],
+                      [true, "Theatre seat map", "People pick their exact seat on a map and see the view in 3D."],
+                    ].map(([value, title, text]) => (
+                      <label key={title} className="ce-option">
+                        <input
+                          type="radio"
+                          name="seatMap"
+                          checked={form.seatMap.enabled === value}
+                          onChange={() => update("seatMap", { ...form.seatMap, enabled: value })}
+                        />
+                        <span className="ce-option__box">
+                          <strong>{title}</strong>
+                          <small>{text}</small>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+
+                  {form.seatMap.enabled && (
+                    <div className="ce-seatmap">
+                      <label htmlFor="ce-seats-per-row">Seats in each row</label>
+                      <input
+                        id="ce-seats-per-row"
+                        type="number"
+                        min="4"
+                        max="40"
+                        step="1"
+                        inputMode="numeric"
+                        value={form.seatMap.seatsPerRow}
+                        onChange={(event) => update("seatMap", { ...form.seatMap, seatsPerRow: event.target.value })}
+                      />
+                      <p className="ce-seatmap__hint">
+                        The most expensive ticket type gets the front rows. With {totalSeats.toLocaleString("en-GB")} seats
+                        and {Number(form.seatMap.seatsPerRow) || 20} per row, the hall has about{" "}
+                        {Math.ceil(totalSeats / (Number(form.seatMap.seatsPerRow) || 20))} rows.
+                      </p>
+                    </div>
+                  )}
                 </div>
               </fieldset>
             )}

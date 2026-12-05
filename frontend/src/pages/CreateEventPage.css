@@ -973,3 +973,34 @@
     animation: none;
   }
 }
+
+/* Seat map add-on (Tickets step) */
+.ce-seatmap {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 18px;
+  background: rgb(var(--eh-ink) / 4%);
+}
+
+.ce-seatmap label {
+  font-weight: 600;
+}
+
+.ce-seatmap input {
+  width: 120px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--eh-border);
+  border-radius: 12px;
+  background: rgb(var(--eh-ink) / 5%);
+  color: var(--eh-text);
+}
+
+.ce-seatmap__hint {
+  margin: 0;
+  color: var(--eh-muted);
+  font-size: 0.88rem;
+}
