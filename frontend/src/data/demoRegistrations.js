@@ -5,7 +5,7 @@
 // FormField types: "text", "number", "select" (dropdown) and "checkbox".
 export const DEFAULT_FORM_FIELDS = [
   { id: "phone", label: "Phone number", type: "text", required: true, options: [] },
-  { id: "studentId", label: "University ID", type: "text", required: false, options: [] },
+  { id: "nationalId", label: "National ID", type: "text", required: false, options: [] },
   {
     id: "diet",
     label: "Dietary needs",
@@ -84,7 +84,7 @@ export function buildDemoRegistrations(event) {
       id: `d-${event.id}-${index}`,
       eventId: String(event.id),
       name: `${first} ${last}`,
-      email: `${first}.${last}${index}@student.eventhub.demo`.toLowerCase(),
+      email: `${first}.${last}${index}@mail.eventhub.demo`.toLowerCase(),
       ticketName: ticket.name,
       quantity,
       total: (Number(ticket.price) || 0) * quantity,
@@ -93,7 +93,7 @@ export function buildDemoRegistrations(event) {
       checkedInAt: null,
       answers: {
         phone: `01${Math.floor(random() * 3)}${String(Math.floor(random() * 1e8)).padStart(8, "0")}`,
-        studentId: random() < 0.7 ? `2023${String(Math.floor(random() * 1e4)).padStart(4, "0")}` : "",
+        nationalId: random() < 0.7 ? `2990101${String(Math.floor(random() * 1e7)).padStart(7, "0")}` : "",
         diet: random() < 0.7 ? "None" : pick(random, ["Vegetarian", "Vegan", "Gluten-free"]),
       },
     }

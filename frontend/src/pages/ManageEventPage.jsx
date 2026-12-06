@@ -52,7 +52,7 @@ const STATUS_FILTERS = [
 ]
 
 const REJECT_REASONS = [
-  "This event is only open to students of the university.",
+  "This event is only open to guests aged 18 and over.",
   "Your registration details were incomplete.",
   "The event is full.",
 ]
