@@ -5,7 +5,8 @@ import "./CategorySidebar.css"
 // Picks an icon from words in the category name, so new categories
 // from the database still get a sensible icon.
 const ICONS = [
-  { words: ["music", "concert", "entertain", "party", "festival"], icon: "music" },
+  { words: ["music", "concert"], icon: "music" },
+  { words: ["entertain", "party", "festival", "comedy", "show"], icon: "sparkles" },
   { words: ["sport", "match", "tournament", "football", "game"], icon: "sports" },
   { words: ["educat", "workshop", "tech", "course", "training"], icon: "laptop" },
   { words: ["talk", "seminar", "conference", "lecture", "panel"], icon: "mic" },
@@ -75,6 +76,13 @@ function Icon({ name }) {
           <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
           <circle cx="17" cy="9" r="2.5" />
           <path d="M16 14c2.8 0 5 2.2 5 5" />
+        </svg>
+      )
+    case "sparkles":
+      return (
+        <svg {...common}>
+          <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" />
+          <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
         </svg>
       )
     case "palette":
