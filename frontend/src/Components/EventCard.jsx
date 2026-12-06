@@ -41,7 +41,7 @@ function EventCard({ event }) {
         <span className="event-card__chips">
           {event.category && <span className="chip">{event.category}</span>}
           {price !== null && (
-            <span className="chip chip--accent">{price === 0 ? "Free" : `from ${price} EGP`}</span>
+            <span className="chip chip--accent">{price === 0 ? "Free" : `from ${price.toLocaleString("en-US")} EGP`}</span>
           )}
           {soldOut && <span className="chip chip--hot">Sold out</span>}
           {almostGone && <span className="chip chip--hot">{seatsLeft} left</span>}

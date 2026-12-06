@@ -52,7 +52,7 @@ function EventGridCard({ event }) {
           <span className="grid-card__chips">
             {event.category && <span className="chip">{event.category}</span>}
             {price !== null && (
-              <span className="chip chip--accent">{price === 0 ? "Free" : `from ${price} EGP`}</span>
+              <span className="chip chip--accent">{price === 0 ? "Free" : `from ${price.toLocaleString("en-US")} EGP`}</span>
             )}
           </span>
         </span>
