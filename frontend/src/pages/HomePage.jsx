@@ -159,7 +159,7 @@ function HomePage() {
             </a>
           )}
 
-          <h1>Every campus event, one tap away</h1>
+          <h1>Find it. Pick your seat. Go.</h1>
 
           <EventSearch
             events={events}
