@@ -34,7 +34,7 @@ CREATE TABLE users (
     updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uk_users_email (email),
-    CONSTRAINT chk_users_role CHECK (role IN ('PARTICIPANT', 'ORGANIZER', 'ADMIN'))
+    CONSTRAINT chk_users_role CHECK (role IN ('PARTICIPANT', 'ORGANIZER', 'ADMIN', 'USHER'))
 );
 
 -- ---------------------------------------------------------------------
@@ -332,6 +332,51 @@ CREATE TABLE user_history (
     KEY idx_user_history_action (action)
 );
 
+-- ---------------------------------------------------------------------
+-- 17. feedback: the "Rate Your Experience!" form.
+--     Part A (event & organizer) needs event_id, event_rating and
+--     organizer_rating. Part B (website) needs website_rating,
+--     booking_ease_rating and navigation_rating. One row can hold A, B
+--     or both. General website feedback has event_id = NULL.
+--     Every rating is 1-5 stars: 1 Very Poor, 2 Poor, 3 Average,
+--     4 Good, 5 Excellent.
+-- ---------------------------------------------------------------------
+CREATE TABLE feedback (
+    feedback_id          BIGINT        NOT NULL AUTO_INCREMENT,
+    user_id              BIGINT        NOT NULL,
+    event_id             BIGINT,
+    event_rating         TINYINT,
+    organizer_rating     TINYINT,
+    event_comment        VARCHAR(1000),
+    organizer_comment    VARCHAR(1000),
+    website_rating       TINYINT,
+    booking_ease_rating  TINYINT,
+    navigation_rating    TINYINT,
+    website_comment      VARCHAR(1000),
+    created_at           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (feedback_id),
+    UNIQUE KEY uk_feedback_user_event (user_id, event_id),
+    KEY idx_feedback_event (event_id),
+    CONSTRAINT fk_feedback_user  FOREIGN KEY (user_id)  REFERENCES users (id)  ON DELETE CASCADE,
+    CONSTRAINT fk_feedback_event FOREIGN KEY (event_id) REFERENCES events (id) ON DELETE CASCADE,
+    CONSTRAINT chk_feedback_event_rating      CHECK (event_rating        BETWEEN 1 AND 5),
+    CONSTRAINT chk_feedback_organizer_rating  CHECK (organizer_rating    BETWEEN 1 AND 5),
+    CONSTRAINT chk_feedback_website_rating    CHECK (website_rating      BETWEEN 1 AND 5),
+    CONSTRAINT chk_feedback_booking_rating    CHECK (booking_ease_rating BETWEEN 1 AND 5),
+    CONSTRAINT chk_feedback_navigation_rating CHECK (navigation_rating   BETWEEN 1 AND 5),
+    -- event part: both ratings or none (the backend also checks that they come with an event_id;
+    -- MySQL does not allow event_id itself in a CHECK because of ON DELETE CASCADE)
+    CONSTRAINT chk_feedback_event_part CHECK (
+        (event_rating IS NULL AND organizer_rating IS NULL)
+        OR (event_rating IS NOT NULL AND organizer_rating IS NOT NULL)),
+    -- website part: all three ratings or none of them
+    CONSTRAINT chk_feedback_website_part CHECK (
+        (website_rating IS NULL AND booking_ease_rating IS NULL AND navigation_rating IS NULL)
+        OR (website_rating IS NOT NULL AND booking_ease_rating IS NOT NULL AND navigation_rating IS NOT NULL)),
+    -- a row must rate something
+    CONSTRAINT chk_feedback_not_empty CHECK (event_rating IS NOT NULL OR website_rating IS NOT NULL)
+);
 -- =====================================================================
 --  DEMO DATA
 -- =====================================================================
@@ -426,7 +471,16 @@ INSERT INTO notifications (user_id, message, is_read) VALUES
  (1, 'New event request: "AI Hackathon" is waiting for review.', FALSE),
  (3, 'Your registration for "Christmas Celebration" was confirmed.', FALSE);
 
-
+-- "Rate Your Experience!" answers. Row 1 fills both parts, row 2 only the
+-- event part, row 3 is general website feedback (no event).
+INSERT INTO feedback (feedback_id, user_id, event_id, event_rating, organizer_rating, event_comment,
+                      organizer_comment, website_rating, booking_ease_rating, navigation_rating, website_comment) VALUES
+ (1, 3, 2, 5, 4, 'Loved the hands-on React part. The room was a bit cold.', 'Started on time and well organized.',
+     4, 5, 4, 'Booking took less than a minute.'),
+ (2, 4, 2, 3, 3, 'Good content but too short for the price.', NULL,
+     NULL, NULL, NULL, NULL),
+ (3, 5, NULL, NULL, NULL, NULL, NULL,
+     4, 4, 3, 'Please add a search by date.');
 
 
 -- =====================================================================
