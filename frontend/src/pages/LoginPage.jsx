@@ -36,7 +36,7 @@ function LoginPage() {
         <strong>Demo admin</strong>
         <span>{DEMO_ADMIN.email}</span>
         <span>{DEMO_ADMIN.password}</span>
-        <small>Sample data only. There is no real backend yet.</small>
+        <small>Test accounts for trying out each role.</small>
       </aside>
     </main>
   )

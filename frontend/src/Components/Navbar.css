@@ -101,6 +101,7 @@
 
 .site-nav__link {
   color: var(--eh-muted);
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -110,6 +111,7 @@
 
 .site-nav__button {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   min-height: 48px;
   padding: 0 24px;
@@ -166,6 +168,27 @@
   .site-nav__button {
     min-height: 42px;
     padding: 0 18px;
+  }
+}
+
+/* Small phones: tighter spacing so Sign up and Log in stay inside the bar */
+@media (max-width: 420px) {
+  .site-nav {
+    gap: 8px;
+    padding-left: 16px;
+  }
+
+  .site-brand {
+    font-size: 1.5rem;
+  }
+
+  .site-nav__actions {
+    gap: 8px;
+  }
+
+  .site-nav__button {
+    min-height: 38px;
+    padding: 0 14px;
   }
 }
 

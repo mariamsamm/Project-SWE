@@ -100,5 +100,7 @@
 .ticket-dialog .account-form {
   margin: 12px 0;
   padding: 0;
+  border: 0;
+  background: none;
   box-shadow: none;
 }

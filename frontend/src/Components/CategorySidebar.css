@@ -11,7 +11,7 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  width: 88px;
+  width: 96px;
   max-height: calc(100vh - 140px);
   padding: 14px 0;
   overflow-y: auto;
@@ -34,7 +34,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  width: 70px;
+  width: 84px;
   min-height: 70px;
   padding: 6px 4px;
   border: 0;
@@ -52,7 +52,7 @@
 .category-sidebar__item span {
   max-width: 100%;
   overflow: hidden;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
