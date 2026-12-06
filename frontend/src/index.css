@@ -117,11 +117,6 @@ a {
   outline-offset: 3px;
 }
 
-::selection {
-  background: var(--eh-accent);
-  color: var(--eh-bg);
-}
-
 /* ===== Smooth page changes =====
    Moving between pages fades instead of blinking (Chrome, Edge, Safari).
    The navbar stays still and its selected tab slides to the new one. */
