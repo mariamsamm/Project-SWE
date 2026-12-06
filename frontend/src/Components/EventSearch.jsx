@@ -33,7 +33,7 @@ function EventSearch({ events = [], status = "ready" }) {
       }}
     >
       <label className="event-search__label" htmlFor="event-search">
-        Search by event, club or venue
+        Search by event, artist or venue
       </label>
 
       <div className="event-search__bar">
@@ -41,7 +41,7 @@ function EventSearch({ events = [], status = "ready" }) {
           id="event-search"
           type="search"
           value={query}
-          placeholder="Search by event, club or venue"
+          placeholder="Search by event, artist or venue"
           autoComplete="off"
           onChange={(e) => setQuery(e.target.value)}
         />
