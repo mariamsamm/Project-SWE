@@ -18,8 +18,10 @@ import com.eventsapp.organizer.model.Venue;
 import com.eventsapp.organizer.repository.CategoryRepository;
 import com.eventsapp.organizer.repository.EventRepository;
 import com.eventsapp.registration.service.SeatService;
+import com.eventsapp.user.model.Organizer;
 import com.eventsapp.user.model.Role;
 import com.eventsapp.user.model.User;
+import com.eventsapp.user.repository.OrganizerRepository;
 import com.eventsapp.user.service.UserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,14 +45,17 @@ public class EventService {
     private final UserService userService;
     private final NotificationService notifications;
     private final SeatService seats;
+    private final OrganizerRepository organizerRepository;
 
     public EventService(EventRepository repository, CategoryRepository categories, UserService userService,
-                        NotificationService notifications, SeatService seats) {
+                        NotificationService notifications, SeatService seats,
+                        OrganizerRepository organizerRepository) {
         this.repository = repository;
         this.categories = categories;
         this.userService = userService;
         this.notifications = notifications;
         this.seats = seats;
+        this.organizerRepository = organizerRepository;
     }
 
     // ---------- organizer ----------
@@ -148,10 +153,14 @@ public class EventService {
 
     // ---------- shared helper (also used by AdminService) ----------
 
-    /** Event + how many tickets are left for each ticket category. */
+    /** Event + organizer name + how many tickets are left for each ticket category. */
     @Transactional(readOnly = true)
     public EventResponse toResponse(Event event) {
-        return EventMapper.toResponse(event, seats.reservedByCategory(event.getId()));
+        String organizerName = userService.get(event.getOrganizerId()).getFullName();
+        String organizationName = organizerRepository.findById(event.getOrganizerId())
+                .map(Organizer::getOrganizationName).orElse(null);
+        return EventMapper.toResponse(event, seats.reservedByCategory(event.getId()),
+                organizerName, organizationName);
     }
 
     /** An organizer can only see and change his own events. */

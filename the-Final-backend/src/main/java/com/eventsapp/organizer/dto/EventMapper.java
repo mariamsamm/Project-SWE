@@ -16,7 +16,8 @@ public final class EventMapper {
     }
 
     /** @param reservedByTicketCategory ticket category id -> tickets reserved by pending + confirmed registrations */
-    public static EventResponse toResponse(Event event, Map<Long, Integer> reservedByTicketCategory) {
+    public static EventResponse toResponse(Event event, Map<Long, Integer> reservedByTicketCategory,
+                                           String organizerName, String organizationName) {
         List<TicketResponse> tickets = event.getTickets().stream()
                 .map(t -> new TicketResponse(t.getId(), t.getName(), t.getPrice(), t.getCapacity(),
                         Math.max(0, t.getCapacity() - reservedByTicketCategory.getOrDefault(t.getId(), 0))))
@@ -37,6 +38,8 @@ public final class EventMapper {
         return new EventResponse(
                 event.getId(),
                 event.getOrganizerId(),
+                organizerName,
+                organizationName,
                 event.getName(),
                 categoryId,
                 categoryName,

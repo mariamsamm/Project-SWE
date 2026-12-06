@@ -29,6 +29,11 @@ public interface FeedbackRepository extends JpaRepository<Feedback, Long> {
             + "avg(f.bookingEaseRating), avg(f.navigationRating), count(f) from Feedback f where f.eventId = :eventId")
     List<Object[]> averagesForEvent(@Param("eventId") Long eventId);
 
+    /** Average organizer rating over a set of events: [avg, count]. Never call it with an empty list. */
+    @Query("select avg(f.organizerRating), count(f) from Feedback f "
+            + "where f.organizerRating is not null and f.eventId in :eventIds")
+    List<Object[]> organizerAverage(@Param("eventIds") List<Long> eventIds);
+
     long countByEventIdIsNotNull();
 
     long countByWebsiteRatingIsNotNull();

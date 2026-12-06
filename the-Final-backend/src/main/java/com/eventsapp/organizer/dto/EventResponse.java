@@ -10,6 +10,8 @@ import java.util.List;
 public record EventResponse(
         Long id,
         Long organizerId,
+        String organizerName,
+        String organizationName,
         String name,
         Integer categoryId,
         String categoryName,
