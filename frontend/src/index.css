@@ -25,6 +25,7 @@
   /* Extra tokens so light mode can swap them */
   --eh-on-btn: #fff; /* text on glass buttons */
   --eh-card: rgb(20 18 28 / 72%); /* glass cards and panels */
+  --eh-dialog: rgb(20 18 28 / 96%); /* pop-ups: almost solid so the page behind can't show through */
   --eh-ink: 255 255 255; /* used as rgb(var(--eh-ink) / 6%) for soft tints */
   --eh-chip: #22202c;
   --eh-ok-ink: #8dffc0;
@@ -65,6 +66,7 @@
   --eh-btn-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(20 20 40 / 10%), 0 6px 16px rgb(20 20 40 / 14%);
   --eh-on-btn: #14131b;
   --eh-card: rgb(255 255 255 / 86%);
+  --eh-dialog: rgb(255 255 255 / 97%);
   --eh-ink: 20 20 40;
   --eh-chip: #e9e9f1;
   --eh-ok-ink: #12753a;
@@ -237,7 +239,7 @@ a {
 .ticket-dialog {
   border: 1px solid var(--eh-glass-border);
   border-radius: 28px;
-  background: var(--eh-card);
+  background: var(--eh-dialog);
   color: var(--eh-text);
   backdrop-filter: blur(28px) saturate(160%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
