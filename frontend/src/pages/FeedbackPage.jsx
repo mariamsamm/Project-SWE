@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
 import StarRating from "../Components/StarRating"
 import { useSession } from "../hooks/useSession"
-import { getEvent } from "../services/eventService"
 import {
+  canRateEvent,
   EVENT_FIELDS,
   getFeedbackForm,
   listMyFeedback,
@@ -10,21 +10,16 @@ import {
   updateFeedback,
   WEBSITE_FIELDS,
 } from "../services/feedbackService"
+import { listMyRegistrations } from "../services/registrationService"
 import { currentPathWithSearch, goTo, pageUrl } from "../utils/navigation"
 import "./AccountPages.css"
 import "./FeedbackPage.css"
 
-/** Which parts the user filled: a part counts once any of its answers is given. */
-function filledParts(answers) {
-  const touched = (fields) => fields.some((field) => answers[field] !== null && answers[field] !== undefined && answers[field] !== "")
-  return { event: touched(EVENT_FIELDS), website: touched(WEBSITE_FIELDS) }
-}
-
 /**
- * "Rate Your Experience!"
- *   ?page=feedback&id=EVENT_ID   rate an event (and optionally the website)
- *   ?page=feedback               rate only the website
+ * Rate an event and its organizer. Opened from a ticket:
+ *   ?page=feedback&id=EVENT_ID   new feedback
  *   ?page=feedback&edit=ID       edit one of my feedbacks
+ * Only someone whose ticket was checked in at the event (they attended) can rate it.
  */
 function FeedbackPage({ eventId, editId }) {
   const session = useSession()
@@ -36,8 +31,6 @@ function FeedbackPage({ eventId, editId }) {
   const [missing, setMissing] = useState([])
   const [saving, setSaving] = useState(false)
 
-  const targetEventId = event?.id ?? eventId
-
   useEffect(() => {
     if (!session) {
       goTo(pageUrl("login", { next: currentPathWithSearch() }))
@@ -46,24 +39,32 @@ function FeedbackPage({ eventId, editId }) {
     let active = true
 
     async function load() {
-      const formData = await getFeedbackForm()
-      let startAnswers = {}
-      let id = eventId
+      const [formData, mine, registrations] = await Promise.all([
+        getFeedbackForm("event"),
+        listMyFeedback(session.id),
+        listMyRegistrations(session.id),
+      ])
 
-      if (editId) {
-        const mine = await listMyFeedback(session.id)
-        const existing = mine.find((item) => String(item.feedbackId) === String(editId))
-        if (!existing) throw new Error("This feedback was not found.")
-        for (const field of [...EVENT_FIELDS, ...WEBSITE_FIELDS]) startAnswers[field] = existing[field] ?? null
-        id = existing.eventId
+      const existing = editId
+        ? mine.find((item) => String(item.feedbackId) === String(editId))
+        : mine.find((item) => String(item.eventId) === String(eventId))
+      const id = existing?.eventId ?? eventId
+      const ticket = registrations.find((item) => String(item.eventId) === String(id) && canRateEvent(item))
+
+      if (!active) return
+      if (!id || (!existing && !ticket)) {
+        setStatus("no-ticket")
+        return
       }
 
-      const eventData = id ? await getEvent(id).catch(() => ({ id, title: `Event #${id}` })) : null
-      if (!active) return
+      // Keep any website answers of an older feedback, so saving does not erase them.
+      const startAnswers = {}
+      if (existing) for (const field of [...EVENT_FIELDS, ...WEBSITE_FIELDS]) startAnswers[field] = existing[field] ?? null
       setForm(formData)
-      setEvent(eventData)
+      setEvent({ id, title: ticket?.event.title ?? existing?.eventName ?? `Event #${id}` })
       setAnswers(startAnswers)
-      setStatus("ready")
+      // Already rated: open it for editing instead of sending a second one.
+      setStatus(existing ? { editing: existing.feedbackId } : "ready")
     }
 
     load().catch((err) => {
@@ -76,57 +77,37 @@ function FeedbackPage({ eventId, editId }) {
     }
   }, [session, eventId, editId])
 
+  const feedbackId = status?.editing ?? null
+  const ready = status === "ready" || Boolean(feedbackId)
+
   function setAnswer(field, value) {
     setAnswers((current) => ({ ...current, [field]: value }))
     setMissing((current) => current.filter((item) => item !== field))
   }
 
-  /** Same rules as the backend: a filled part needs all its star ratings. */
-  function findMissing(sections) {
-    const parts = filledParts(answers)
-    const needed = []
-    for (const section of sections) {
-      const mustFill = section.key === "event" ? parts.event : parts.website || !targetEventId
-      if (!mustFill) continue
-      for (const question of section.questions) {
-        if (question.required && !answers[question.field]) needed.push(question.field)
-      }
-    }
-    return needed
-  }
-
   async function handleSubmit(e) {
     e.preventDefault()
     setError("")
-    const sections = visibleSections()
-    const parts = filledParts(answers)
-    if (!parts.event && !parts.website) {
-      setError("Please answer at least one part of the form.")
-      return
-    }
-    const needed = findMissing(sections)
+    const needed = form.sections
+      .flatMap((section) => section.questions)
+      .filter((question) => question.required && !answers[question.field])
+      .map((question) => question.field)
     if (needed.length) {
       setMissing(needed)
-      setError("Please give a star rating for every required question.")
+      setError("Please give a star rating for the event and the organizer.")
       return
     }
 
     setSaving(true)
     try {
-      const body = { ...answers, eventId: targetEventId ? Number(targetEventId) : null }
-      if (editId) await updateFeedback(session.id, editId, body)
+      const body = { ...answers, eventId: Number(event.id) }
+      if (feedbackId) await updateFeedback(session.id, feedbackId, body)
       else await submitFeedback(session.id, body)
-      goTo(pageUrl("my-feedback", { saved: editId ? "updated" : "sent" }))
+      goTo(pageUrl("my-feedback", { saved: feedbackId ? "updated" : "sent" }))
     } catch (err) {
       setError(err.message)
       setSaving(false)
     }
-  }
-
-  /** Without an event only the website part is shown. */
-  function visibleSections() {
-    if (!form) return []
-    return form.sections.filter((section) => section.key !== "event" || targetEventId)
   }
 
   if (!session) return <main className="account-page"><p role="status">Redirecting to log in…</p></main>
@@ -135,20 +116,24 @@ function FeedbackPage({ eventId, editId }) {
 
   return (
     <main className="account-page account-page--wide feedback-page">
-      <h1>{form?.title ?? "Rate Your Experience!"}</h1>
-      {event && <p className="account-page__intro">For <strong>{event.title}</strong></p>}
+      <h1>Rate this event</h1>
+      {event && <p className="account-page__intro">How was <strong>{event.title}</strong>?</p>}
 
-      {status === "loading" && <p role="status">Loading the form…</p>}
+      {status === "loading" && <p role="status">Loading…</p>}
       {status === "error" && <p role="alert" className="form-alert">{error}</p>}
 
-      {status === "ready" && (
+      {status === "no-ticket" && (
+        <div className="empty-state">
+          <p>You can rate an event from your ticket, after it is scanned at the entrance.</p>
+          <a className="btn-primary" href={pageUrl("registrations")}>Go to My tickets</a>
+        </div>
+      )}
+
+      {ready && (
         <form className="feedback-form" onSubmit={handleSubmit} noValidate>
-          {visibleSections().map((section) => (
+          {form.sections.map((section) => (
             <fieldset className="feedback-section" key={section.key}>
               <legend>{section.title}</legend>
-              {section.key === "website" && targetEventId && (
-                <p className="field-hint">Optional – fill this part to rate the website too.</p>
-              )}
 
               {section.questions.map((question) => (
                 <div className="feedback-question" key={question.field}>
@@ -178,9 +163,9 @@ function FeedbackPage({ eventId, editId }) {
           {error && <p role="alert" className="form-alert">{error}</p>}
 
           <div className="feedback-form__actions">
-            <a className="btn-secondary" href={pageUrl("my-feedback")}>Cancel</a>
+            <a className="btn-secondary" href={pageUrl("registrations")}>Cancel</a>
             <button type="submit" className="btn-primary" disabled={saving}>
-              {saving ? "Saving…" : editId ? "Save changes" : "Send feedback"}
+              {saving ? "Saving…" : feedbackId ? "Save changes" : "Send feedback"}
             </button>
           </div>
         </form>
