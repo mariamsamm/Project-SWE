@@ -14,7 +14,7 @@ Stars: 1 Very Poor, 2 Poor, 3 Average, 4 Good, 5 Excellent (`RatingLevel`).
 ## Rules
 - Part A needs an `eventId`; general website feedback has no `eventId` and must fill part B. One row can hold both parts.
 - Every rating is checked three times: `@Min(1) @Max(5)` on the request, `RatingLevel.of` in the service and a `CHECK` in MySQL.
-- Only a participant with a **confirmed** booking can rate an event, and only once it has started. One event feedback per user per event.
+- Only a participant whose **confirmed** ticket was **checked in** at the event (they attended) can rate it. One event feedback per user per event.
 - Only the author can edit or delete a feedback (403 otherwise). Editing replaces the whole form; the event cannot be changed.
 
 ## Endpoints
