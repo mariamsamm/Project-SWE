@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import QRCode from "../Components/QRCode"
 import StatusBadge from "../Components/StatusBadge"
 import { useSession } from "../hooks/useSession"
+import { canRateEvent } from "../services/feedbackService"
 import { getMyRegistration } from "../services/registrationService"
 import { formatEventDate, formatPrice } from "../utils/format"
 import { currentPathWithSearch, goTo, pageUrl } from "../utils/navigation"
@@ -95,6 +96,13 @@ function MyTicketPage({ registrationId }) {
             <button type="button" className="btn-secondary" onClick={() => window.print()}>
               Print ticket
             </button>
+            {canRateEvent(registration) ? (
+              <a className="btn-primary" href={pageUrl("feedback", { id: registration.eventId })}>
+                Rate this event
+              </a>
+            ) : (
+              <p className="ticket-card__admits">After your ticket is scanned at the event, you can rate the event and its organizer here.</p>
+            )}
           </div>
         ) : (
           <p className="registration-card__note">

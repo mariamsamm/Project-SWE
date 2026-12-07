@@ -23,15 +23,13 @@ import com.eventsapp.user.service.UserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 /**
  * The "Rate Your Experience!" feedback.
- * A user sends part A (event & organizer), part B (website) or both. Part A needs a confirmed booking for an
- * event that has already started, and only one event feedback per user per event is kept.
+ * A user sends part A (event & organizer), part B (website) or both. Part A needs a confirmed ticket that was
+ * checked in at the event (the user attended), and only one event feedback per user per event is kept.
  * Only the author can edit or delete a feedback.
  */
 @Service
@@ -207,15 +205,14 @@ public class FeedbackService {
         }
     }
 
-    /** Only people who really went to the event can rate it. */
+    /** Only people who really went to the event can rate it: their ticket was checked in at the entrance. */
     private void checkCanRateEvent(Long userId, Event event) {
-        boolean booked = registrations.findFirstByUserIdAndEventIdAndStatusIn(
-                userId, event.getId(), Set.of(RegistrationStatus.CONFIRMED)).isPresent();
-        if (!booked) {
-            throw new ForbiddenException("Only participants with a confirmed booking can rate this event.");
-        }
-        if (event.getStartDateTime().isAfter(LocalDateTime.now())) {
-            throw new ConflictException("You can rate this event once it has started.");
+        boolean attended = registrations.findByUserIdOrderByIdDesc(userId).stream()
+                .anyMatch(r -> event.getId().equals(r.getEventId())
+                        && r.getStatus() == RegistrationStatus.CONFIRMED
+                        && r.getCheckedInAt() != null);
+        if (!attended) {
+            throw new ForbiddenException("You can rate this event after your ticket is checked in at the event.");
         }
     }
 

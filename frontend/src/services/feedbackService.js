@@ -1,6 +1,8 @@
 import { api } from "./api"
 
-// "Rate Your Experience!" (see the-Final-backend/FEEDBACK.md)
+// Two kinds of feedback (see the-Final-backend/FEEDBACK.md):
+//   event feedback    rate the event and its organizer, from a ticket that was checked in
+//   website feedback  rate the website, from the link in the footer
 //   GET    /api/feedback/form                       the questions and the 1-5 star scale
 //   POST   /api/users/{id}/feedback                 send feedback
 //   GET    /api/users/{id}/feedback                 my feedback
@@ -13,9 +15,15 @@ import { api } from "./api"
 export const EVENT_FIELDS = ["eventRating", "organizerRating", "eventComment", "organizerComment"]
 export const WEBSITE_FIELDS = ["websiteRating", "bookingEaseRating", "navigationRating", "websiteComment"]
 
-/** The title, sections, questions and star labels. */
-export function getFeedbackForm() {
-  return api("/api/feedback/form")
+/** A ticket can be rated once it was checked in at the event (the participant attended). */
+export function canRateEvent(registration) {
+  return registration?.status === "CONFIRMED" && Boolean(registration.checkedInAt)
+}
+
+/** The questions and star labels of one part of the form: "event" or "website". */
+export async function getFeedbackForm(part) {
+  const form = await api("/api/feedback/form")
+  return { ...form, sections: form.sections.filter((section) => section.key === part) }
 }
 
 /** Empty strings become null, so the backend sees "not answered". */
