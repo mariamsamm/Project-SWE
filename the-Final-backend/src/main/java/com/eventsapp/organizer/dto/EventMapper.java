@@ -20,7 +20,8 @@ public final class EventMapper {
                                            String organizerName, String organizationName) {
         List<TicketResponse> tickets = event.getTickets().stream()
                 .map(t -> new TicketResponse(t.getId(), t.getName(), t.getPrice(), t.getCapacity(),
-                        Math.max(0, t.getCapacity() - reservedByTicketCategory.getOrDefault(t.getId(), 0))))
+                        Math.max(0, t.getCapacity() - reservedByTicketCategory.getOrDefault(t.getId(), 0)),
+                        t.getDescription(), t.getSaleStart(), t.getSaleEnd(), t.getMaxPerOrder(), t.isPaused()))
                 .toList();
 
         Venue venue = event.getVenue();
