@@ -1,0 +1,93 @@
+/* "Rate Your Experience!" form and the "My feedback" list */
+
+.feedback-form {
+  display: grid;
+  gap: 20px;
+}
+
+.feedback-section {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--eh-border);
+  border-radius: 18px;
+  background: var(--eh-card);
+}
+
+.feedback-section legend {
+  padding: 0 8px;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.feedback-question {
+  display: grid;
+  gap: 6px;
+}
+
+.feedback-question label {
+  font-weight: 600;
+}
+
+.feedback-question textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--eh-border);
+  border-radius: 12px;
+  background: var(--eh-surface);
+  color: var(--eh-text);
+  font: inherit;
+  resize: vertical;
+}
+
+.feedback-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* My feedback */
+
+.feedback-list {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.feedback-card__ratings {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin: 10px 0;
+  align-items: center;
+}
+
+.feedback-card__ratings dt {
+  color: var(--eh-muted);
+  font-size: 0.9rem;
+}
+
+.feedback-card__ratings dd {
+  margin: 0;
+}
+
+.feedback-card__comment {
+  margin: 6px 0;
+  font-style: italic;
+}
+
+.feedback-card__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.feedback-page__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
