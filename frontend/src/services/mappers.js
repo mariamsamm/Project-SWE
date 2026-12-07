@@ -41,6 +41,12 @@ export function toEvent(e) {
       price: Number(t.price),
       capacity: t.capacity,
       available: t.seatsLeft,
+      // optional settings (null / false when the organizer didn't use them)
+      description: t.description ?? "",
+      saleStart: t.saleStart ?? null,
+      saleEnd: t.saleEnd ?? null,
+      maxPerOrder: t.maxPerOrder ?? null,
+      paused: Boolean(t.paused),
     })),
   }
 }
