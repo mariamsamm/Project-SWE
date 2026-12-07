@@ -6,6 +6,7 @@ import Toast from "../Components/Toast"
 import { useSession } from "../hooks/useSession"
 import { useToast } from "../hooks/useToast"
 import { getAdminSummary, ROLES, setUserRole, setUserSuspended } from "../services/adminService"
+import { pageUrl } from "../utils/navigation"
 import "./OrganizerPages.css"
 import "./StaffPages.css"
 
@@ -101,18 +102,23 @@ function UsersPanel({ users, me, busy, onRole, onSuspend }) {
                       <StatusBadge status={user.suspended ? "Suspended" : "Active"} />
                     </td>
                     <td>
-                      {isMe ? (
-                        <span className="organizer-muted">Your own account</span>
-                      ) : (
-                        <button
-                          type="button"
-                          className={`organizer-btn${user.suspended ? "" : " staff-btn--danger-outline"}`}
-                          disabled={busy}
-                          onClick={() => onSuspend(user)}
-                        >
-                          {user.suspended ? "Reactivate" : "Suspend"}
-                        </button>
-                      )}
+                      <div className="staff-row-actions">
+                        <a className="organizer-btn" href={pageUrl("admin-history", { user: user.id })}>
+                          Activity
+                        </a>
+                        {isMe ? (
+                          <span className="organizer-muted">Your own account</span>
+                        ) : (
+                          <button
+                            type="button"
+                            className={`organizer-btn${user.suspended ? "" : " staff-btn--danger-outline"}`}
+                            disabled={busy}
+                            onClick={() => onSuspend(user)}
+                          >
+                            {user.suspended ? "Reactivate" : "Suspend"}
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 )

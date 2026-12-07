@@ -47,6 +47,11 @@ function getTabs(session, page) {
         href: pageUrl("my-feedback"),
         active: page === "my-feedback" || page === "feedback",
       })
+      tabs.push({
+        label: "Activity",
+        href: pageUrl("history"),
+        active: page === "history",
+      })
     }
   }
 

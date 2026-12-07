@@ -1,0 +1,112 @@
+.history {
+  display: grid;
+  gap: 16px;
+}
+
+.history__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.history__filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.history__filter select {
+  padding: 8px 12px;
+  border: 1px solid var(--eh-border);
+  border-radius: 12px;
+  background: var(--eh-surface);
+  color: var(--eh-text);
+  font: inherit;
+}
+
+.history__count,
+.history__empty,
+.history__meta {
+  color: var(--eh-muted);
+  font-size: 0.9rem;
+}
+
+/* Timeline: a line on the left with one dot per action */
+.history__list {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 0 22px;
+  list-style: none;
+}
+
+.history__list::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: 2px;
+  background: var(--eh-border);
+}
+
+.history__item {
+  position: relative;
+  padding: 10px 14px;
+  border-radius: 14px;
+}
+
+.history__item:hover {
+  background: var(--eh-card);
+}
+
+.history__dot {
+  position: absolute;
+  top: 16px;
+  left: -21px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--eh-surface);
+  border-radius: 50%;
+  background: var(--eh-accent, #6c5ce7);
+}
+
+.history__item--failed .history__dot {
+  background: var(--eh-bad-ink, #c0392b);
+}
+
+.history__body p {
+  margin: 0;
+}
+
+.history__title {
+  font-weight: 600;
+}
+
+.history__text {
+  margin-top: 2px;
+}
+
+.history__tag {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--eh-bad, #fdecea);
+  color: var(--eh-bad-ink, #c0392b);
+  font-size: 0.75rem;
+}
+
+.history__pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.history__filter--user {
+  margin-bottom: 16px;
+}
