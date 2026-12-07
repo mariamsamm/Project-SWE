@@ -107,7 +107,7 @@ export async function signup(values) {
     throw error
   }
   try {
-    const user = await api("/api/auth/signup", {
+    await api("/api/auth/signup", {
       method: "POST",
       body: {
         fullName: values.name.trim(),
@@ -118,11 +118,29 @@ export async function signup(values) {
         confirmPassword: values.confirmPassword,
       },
     })
-    return setSession(toUser(user))
+    // The account exists but is not verified yet, so the user is NOT logged in here.
+    return { email: normalizeEmail(values.email) }
   } catch (error) {
     if (error.status === 409) error.fieldErrors = { email: error.message }
     throw error
   }
+}
+
+/** Checks the 6-digit code. If it is right, the user is verified and logged in. */
+export async function verifyEmail(emailInput, code) {
+  const user = await api("/api/auth/verify-email", {
+    method: "POST",
+    body: { email: normalizeEmail(emailInput), code: String(code).trim() },
+  })
+  return setSession(toUser(user))
+}
+
+/** Sends a new code (the backend allows one per minute). */
+export async function resendCode(emailInput) {
+  await api("/api/auth/resend-code", {
+    method: "POST",
+    body: { email: normalizeEmail(emailInput) },
+  })
 }
 
 export async function login(emailInput, password) {
