@@ -1,0 +1,39 @@
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stars__star {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1.7rem;
+  line-height: 1;
+  color: var(--eh-border);
+  cursor: pointer;
+  transition: transform 0.15s var(--eh-ease-spring, ease), color 0.15s;
+}
+
+.stars__star.is-on {
+  color: #f5b301;
+}
+
+.stars button.stars__star:hover {
+  transform: scale(1.15);
+}
+
+.stars--read .stars__star {
+  font-size: 1.1rem;
+  cursor: default;
+}
+
+.stars__label {
+  margin-left: 8px;
+  font-size: 0.9rem;
+  color: var(--eh-muted);
+}
+
+.stars--invalid .stars__label {
+  color: var(--eh-bad-ink);
+}
