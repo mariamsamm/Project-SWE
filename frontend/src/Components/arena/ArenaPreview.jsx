@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from "react"
 import { formatPrice } from "../../utils/format"
+import { OBJECT_TYPES } from "./arenaModel"
 import "./ArenaEditor.css"
 import "./ArenaPreview.css"
 
@@ -16,9 +17,16 @@ function ArenaPreview({ arena, title }) {
 
   // "Golden Circle 2" when a ticket type has several areas
   const label = (zone) => {
+    if (zone.label) return zone.label
     const same = arena.zones.filter((item) => item.categoryId === zone.categoryId)
     return same.length > 1 ? `${zone.name} ${same.indexOf(zone) + 1}` : zone.name
   }
+
+  // "Bar ×2 · Toilets · Exit ×3"
+  const facilities = Object.entries(OBJECT_TYPES)
+    .map(([type, kind]) => [kind.name, (arena.objects ?? []).filter((object) => object.type === type).length])
+    .filter(([, count]) => count > 0)
+    .map(([name, count]) => (count > 1 ? `${name} ×${count}` : name))
 
   function standIn(key) {
     setSelected(key)
@@ -61,6 +69,7 @@ function ArenaPreview({ arena, title }) {
           </li>
         ))}
       </ul>
+      {facilities.length > 0 && <p className="arena-preview__facilities">In the arena: {facilities.join(" · ")}</p>}
     </section>
   )
 }
