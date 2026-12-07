@@ -496,6 +496,108 @@
   }
 }
 
+/* optional settings under each ticket row */
+.ce-ticket__extra,
+.ce-ticket__options {
+  grid-column: 1 / -1;
+}
+
+.ce-ticket__extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding-left: 4px;
+}
+
+.ce-ticket__link {
+  min-height: 32px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--eh-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ce-ticket__link:hover:not(:disabled),
+.ce-ticket__link[aria-expanded="true"] {
+  color: var(--eh-text);
+  background: rgb(var(--eh-ink) / 6%);
+}
+
+.ce-ticket__link:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ce-ticket__tag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgb(var(--eh-ink) / 8%);
+  color: var(--eh-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.ce-ticket__tag.is-paused {
+  background: rgb(255 61 127 / 14%);
+  color: var(--eh-bad-ink);
+}
+
+.ce-ticket__options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgb(var(--eh-ink) / 4%);
+  animation: ce-step-in 0.2s ease;
+}
+
+.ce-ticket__option {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+
+.ce-ticket__option--wide {
+  grid-column: 1 / -1;
+}
+
+.ce-ticket__option label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ce-ticket__option small,
+.ce-ticket__pause small {
+  color: var(--eh-muted);
+  font-weight: 400;
+}
+
+.ce-ticket__pause {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.ce-ticket__pause input {
+  width: 20px;
+  min-height: 0;
+  height: 20px;
+  accent-color: var(--eh-pink, #ff3d7f);
+}
+
+.ce-ticket__pause span {
+  display: grid;
+}
+
 .ce-ticket.is-dragging {
   outline: 2px dashed var(--eh-muted);
   opacity: 0.7;
@@ -1026,6 +1128,10 @@
     display: none;
   }
 
+  .ce-ticket__options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .ce-ticket > div:nth-child(2) {
     grid-column: 2 / -1;
   }
@@ -1051,6 +1157,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ce-step,
   .ce-ticket,
+  .ce-ticket__options,
   .ce-success__icon {
     animation: none;
   }
