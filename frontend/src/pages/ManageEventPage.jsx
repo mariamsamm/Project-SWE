@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import ConfirmationModal from "../Components/ConfirmationModal"
 import DashboardCard from "../Components/DashboardCard"
+import FeedbackSummary from "../Components/FeedbackSummary"
 import QRCode from "../Components/QRCode"
 import ReasonModal from "../Components/ReasonModal"
 import StaffLayout, { StaffHeader } from "../Components/StaffLayout"
@@ -42,6 +43,7 @@ const TABS = [
   { id: "form", label: "Registration form" },
   { id: "attendance", label: "Attendance" },
   { id: "messages", label: "Messages" },
+  { id: "feedback", label: "Feedback" },
 ]
 
 const STATUS_FILTERS = [
@@ -1134,6 +1136,7 @@ function ManageEvent({ eventId }) {
               onSaved={(message) => run(async () => message)}
             />
           )}
+          {tab === "feedback" && <FeedbackSummary eventId={event.id} />}
           {tab === "attendance" && <AttendanceTab event={event} registrations={registrations} totals={totals} />}
           {tab === "messages" && (
             <MessagesTab
