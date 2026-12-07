@@ -41,6 +41,13 @@ function getTabs(session, page) {
         : pageUrl("login", { next: pageUrl("registrations") }),
       active: page === "registrations" || page === "ticket",
     })
+    if (session) {
+      tabs.push({
+        label: "Feedback",
+        href: pageUrl("my-feedback"),
+        active: page === "my-feedback" || page === "feedback",
+      })
+    }
   }
 
   return tabs

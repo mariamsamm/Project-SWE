@@ -1,0 +1,57 @@
+import { api } from "./api"
+
+// "Rate Your Experience!" (see the-Final-backend/FEEDBACK.md)
+//   GET    /api/feedback/form                       the questions and the 1-5 star scale
+//   POST   /api/users/{id}/feedback                 send feedback
+//   GET    /api/users/{id}/feedback                 my feedback
+//   PUT    /api/users/{id}/feedback/{feedbackId}    edit (send the whole form again)
+//   DELETE /api/users/{id}/feedback/{feedbackId}    delete
+//   GET    /api/feedback/events/{eventId}           feedback for one event
+//   GET    /api/feedback/website                    general website feedback
+//   GET    /api/feedback/stats[?eventId=]           averages and counts
+
+export const EVENT_FIELDS = ["eventRating", "organizerRating", "eventComment", "organizerComment"]
+export const WEBSITE_FIELDS = ["websiteRating", "bookingEaseRating", "navigationRating", "websiteComment"]
+
+/** The title, sections, questions and star labels. */
+export function getFeedbackForm() {
+  return api("/api/feedback/form")
+}
+
+/** Empty strings become null, so the backend sees "not answered". */
+function clean(answers) {
+  const body = {}
+  for (const [key, value] of Object.entries(answers)) {
+    body[key] = typeof value === "string" ? value.trim() || null : value ?? null
+  }
+  return body
+}
+
+export function submitFeedback(userId, answers) {
+  return api(`/api/users/${userId}/feedback`, { method: "POST", body: clean(answers) })
+}
+
+export function listMyFeedback(userId) {
+  return api(`/api/users/${userId}/feedback`)
+}
+
+export function updateFeedback(userId, feedbackId, answers) {
+  return api(`/api/users/${userId}/feedback/${feedbackId}`, { method: "PUT", body: clean(answers) })
+}
+
+export function deleteFeedback(userId, feedbackId) {
+  return api(`/api/users/${userId}/feedback/${feedbackId}`, { method: "DELETE" })
+}
+
+export function listEventFeedback(eventId) {
+  return api(`/api/feedback/events/${encodeURIComponent(eventId)}`)
+}
+
+export function listWebsiteFeedback() {
+  return api("/api/feedback/website")
+}
+
+/** Leave eventId empty for the whole website. */
+export function getFeedbackStats(eventId) {
+  return api(`/api/feedback/stats${eventId ? `?eventId=${encodeURIComponent(eventId)}` : ""}`)
+}

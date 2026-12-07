@@ -6,6 +6,7 @@ const ICONS = {
   pending: "M9 11l2 2 4-4M5 4h14v16H5z",
   events: "M5 6h14v14H5zM5 10h14M9 3v4M15 3v4",
   users: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5a6 6 0 0 1 3.5 5.5",
+  feedback: "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z",
   logout: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",
 }
 
@@ -22,6 +23,7 @@ const LINKS = [
   { id: "pending", label: "Event review", href: pageUrl("admin-reviews") },
   { id: "events", label: "All events", href: pageUrl("admin-events") },
   { id: "users", label: "Users", href: pageUrl("admin-users") },
+  { id: "feedback", label: "Feedback", href: pageUrl("admin-feedback") },
 ]
 
 /** Side menu shared by every admin page. `active` is the id of the current link. */

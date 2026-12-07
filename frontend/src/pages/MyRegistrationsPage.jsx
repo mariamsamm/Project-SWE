@@ -5,10 +5,16 @@ import { listMyRegistrations } from "../services/registrationService"
 import { formatEventDate, formatPrice } from "../utils/format"
 import { currentPathWithSearch, goTo, pageUrl } from "../utils/navigation"
 import "./AccountPages.css"
+import "./FeedbackPage.css"
 
 const NOTES = {
   PENDING: "The organizer has not approved this yet. Your ticket appears here once they do.",
   REJECTED: "The organizer declined this registration.",
+}
+
+/** Feedback opens once the event has started (the backend checks this too). */
+function hasStarted(event) {
+  return Boolean(event?.startDate) && new Date(event.startDate) <= new Date()
 }
 
 function MyRegistrationsPage() {
@@ -79,9 +85,16 @@ function MyRegistrationsPage() {
               {NOTES[registration.status] && <p className="registration-card__note">{NOTES[registration.status]}</p>}
 
               {registration.status === "CONFIRMED" && (
-                <a className="btn-primary" href={pageUrl("ticket", { id: registration.id })}>
-                  View ticket
-                </a>
+                <div className="feedback-card__actions">
+                  <a className="btn-primary" href={pageUrl("ticket", { id: registration.id })}>
+                    View ticket
+                  </a>
+                  {hasStarted(registration.event) && (
+                    <a className="btn-secondary" href={pageUrl("feedback", { id: registration.eventId })}>
+                      Rate this event
+                    </a>
+                  )}
+                </div>
               )}
             </li>
           ))}
