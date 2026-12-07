@@ -10,8 +10,19 @@ import { formatPrice } from "../utils/format"
 import { pageUrl } from "../utils/navigation"
 import "./TicketBooking.css"
 
+const saleDate = (value) =>
+  new Date(value).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+
+/** "soon" before the sale starts, "ended" after it ends, otherwise "on" (no dates = always on). */
+function saleStatus(category, now = Date.now()) {
+  if (category.saleStart && now < new Date(category.saleStart).getTime()) return "soon"
+  if (category.saleEnd && now >= new Date(category.saleEnd).getTime()) return "ended"
+  return "on"
+}
+
 function TicketBooking({ event }) {
-  const categories = event.ticketCategories ?? []
+  // paused ticket types are hidden from buyers
+  const categories = (event.ticketCategories ?? []).filter((category) => !category.paused)
   const session = useSession()
 
   const [quantities, setQuantities] = useState({})
@@ -24,6 +35,12 @@ function TicketBooking({ event }) {
 
   function remainingOf(category) {
     return Math.max(0, category.available - (booked[category.id] ?? 0))
+  }
+
+  /** How many of this type can still be added: tickets left, the organizer's limit per order, and the sale dates. */
+  function limitOf(category) {
+    if (saleStatus(category) !== "on") return 0
+    return Math.min(remainingOf(category), category.maxPerOrder ?? Infinity)
   }
 
   const count = categories.reduce(
@@ -47,7 +64,7 @@ function TicketBooking({ event }) {
 
       if (
         change > 0 &&
-        (currentQuantity >= remainingOf(category) ||
+        (currentQuantity >= limitOf(category) ||
           selectedCount >= MAX_TICKETS_PER_BOOKING)
       ) {
         return current
@@ -109,15 +126,23 @@ function TicketBooking({ event }) {
       {categories.map((category) => {
         const quantity = quantities[category.id] ?? 0
         const remaining = remainingOf(category)
+        const status = saleStatus(category)
 
         return (
-          <div className="ticket-option" key={category.id}>
+          <div className={status === "on" ? "ticket-option" : "ticket-option is-off-sale"} key={category.id}>
             <div>
               <strong>{category.name}</strong>
+              {category.description && <p className="ticket-option__description">{category.description}</p>}
               <p>
                 {formatPrice(category.price)} per ticket
-                {remaining === 0 ? " · Sold out" : ` · ${remaining} left`}
+                {status === "soon" && ` · On sale from ${saleDate(category.saleStart)}`}
+                {status === "ended" && " · Sales ended"}
+                {status === "on" && (remaining === 0 ? " · Sold out" : ` · ${remaining} left`)}
+                {status === "on" && category.saleEnd && remaining > 0 && ` · until ${saleDate(category.saleEnd)}`}
               </p>
+              {category.maxPerOrder && status === "on" && remaining > 0 && (
+                <p className="ticket-option__limit">Max {category.maxPerOrder} per order</p>
+              )}
             </div>
 
             <div className="ticket-stepper">
@@ -137,7 +162,7 @@ function TicketBooking({ event }) {
                 aria-label={`Add one ${category.name} ticket`}
                 disabled={
                   busy ||
-                  quantity >= remaining ||
+                  quantity >= limitOf(category) ||
                   count >= MAX_TICKETS_PER_BOOKING
                 }
                 onClick={() => changeQuantity(category, 1)}

@@ -164,6 +164,12 @@ export async function saveEvent(form, { submit, eventId = null }) {
       name: ticket.name.trim(),
       price: Number(ticket.price) || 0,
       capacity: Number(ticket.capacity) || 0,
+      // optional settings: empty = not used
+      description: ticket.description?.trim() || null,
+      saleStart: toBackendDate(ticket.saleStart),
+      saleEnd: toBackendDate(ticket.saleEnd),
+      maxPerOrder: ticket.maxPerOrder ? Number(ticket.maxPerOrder) : null,
+      paused: Boolean(ticket.paused),
     })),
     venue: { name: form.venue.trim(), location: form.address.trim(), imagePath: null },
     facilities: form.facilities ?? [],
