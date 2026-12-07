@@ -104,3 +104,20 @@
   background: none;
   box-shadow: none;
 }
+
+/* optional ticket settings */
+.ticket-option__description {
+  margin: 2px 0 4px;
+  color: var(--eh-muted);
+  font-size: 0.88rem;
+}
+
+.ticket-option__limit {
+  margin: 2px 0 0;
+  color: var(--eh-muted);
+  font-size: 0.8rem;
+}
+
+.ticket-option.is-off-sale strong {
+  opacity: 0.6;
+}
