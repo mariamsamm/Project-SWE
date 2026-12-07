@@ -80,7 +80,7 @@ public class AuthService {
         User user = new User(cleanName, cleanEmail, encoder.encode(request.password()),
                 Role.PARTICIPANT, cleanPhone, request.dateOfBirth());
         User saved = users.save(user);
-        // If the email cannot be sent this throws and the whole signup is rolled back.
+        // The email is sent in the background after the account is saved (see EmailService).
         verification.sendNewCode(saved);
         return toResponse(saved);
     }
