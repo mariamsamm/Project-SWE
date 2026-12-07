@@ -71,3 +71,9 @@
     transform: none;
   }
 }
+
+.arena-preview__facilities {
+  margin: 0;
+  color: var(--eh-muted);
+  font-size: 0.9rem;
+}

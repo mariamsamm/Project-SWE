@@ -3,7 +3,7 @@ import ArenaScene from "../venue3d/ArenaScene"
 
 /**
  * 3D standing arena.
- * arena: { width, depth, stage, zones: [{ key, name, color, capacity, x, y, w, h }] }
+ * arena: { width, depth, stage: { width, depth, shape, runway }, zones: [{ key, name, label, shape, color, capacity, x, y, w, h }], objects }
  * mode "map": the whole arena from above. mode "zone": standing in `selected` looking at the stage.
  */
 function ArenaView3D({ arena, selected, mode = "map", onZoneClick, onZoneHover, className = "" }) {

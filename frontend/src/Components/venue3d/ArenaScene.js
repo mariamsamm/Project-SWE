@@ -105,6 +105,7 @@ export default class ArenaScene {
     this.#buildStands(add, mat, W, D)
     this.#buildStage(world, add, mat, arena)
     this.#buildZones(add, mat, arena, X)
+    this.#buildObjects(add, mat, arena, X)
 
     this.scene.add(world)
     this.world = world
@@ -175,8 +176,34 @@ export default class ArenaScene {
     const frame = mat("#2a1a10")
     const top = SH + 10 // height of the curtains
 
-    add(new THREE.BoxGeometry(sw, SH, sd), wood, 0, SH / 2, sd / 2) // stage deck
-    add(new THREE.BoxGeometry(sw + 0.1, 0.12, 0.12), frame, 0, SH, sd) // front edge
+    // stage deck: straight, with a rounded front, or with a runway into the crowd
+    const shape = arena.stage.shape ?? "rect"
+    if (shape === "round") {
+      const side = sd * 0.6
+      const outline = new THREE.Shape()
+      outline.moveTo(-half, 0)
+      outline.lineTo(half, 0)
+      outline.lineTo(half, side)
+      outline.absellipse(0, side, half, sd - side, 0, Math.PI, false)
+      outline.lineTo(-half, 0)
+      const deck = new THREE.ExtrudeGeometry(outline, { depth: SH, bevelEnabled: false, curveSegments: 40 })
+      deck.rotateX(Math.PI / 2) // shape y -> world z, extrude goes down
+      add(deck, wood, 0, SH, 0)
+    } else {
+      add(new THREE.BoxGeometry(sw, SH, sd), wood, 0, SH / 2, sd / 2)
+      add(new THREE.BoxGeometry(sw + 0.1, 0.12, 0.12), frame, 0, SH, sd) // front edge
+    }
+    const runway = shape === "thrust" ? arena.stage.runway : null
+    if (runway) {
+      add(new THREE.BoxGeometry(runway.width, SH, runway.length), wood, 0, SH / 2, sd + runway.length / 2)
+      const lip = mat("#c9a46a", { roughness: 0.3, metalness: 0.6 })
+      add(new THREE.BoxGeometry(0.06, 0.06, runway.length), lip, -runway.width / 2, SH, sd + runway.length / 2)
+      add(new THREE.BoxGeometry(0.06, 0.06, runway.length), lip, runway.width / 2, SH, sd + runway.length / 2)
+      const tip = new THREE.SpotLight("#ffe6c0", 160, 40, 0.3, 0.6, 1.4)
+      tip.position.set(0, 16, sd + runway.length + 6)
+      tip.target.position.set(0, SH, sd + runway.length - 1)
+      world.add(tip, tip.target)
+    }
 
     // curtains with soft folds: a full back curtain and two side curtains, then the top border
     const curtain = (w, h, x, y, z, depth = 0.25) => {
@@ -207,8 +234,19 @@ export default class ArenaScene {
       world.add(spot, spot.target)
     }
 
-    // low front-of-stage barrier at the edge of the security pit
-    add(new THREE.BoxGeometry(sw + 4, 1.1, 0.08), frame, 0, 0.55, sd + 1.4)
+    // low front-of-stage barrier at the edge of the security pit (around the runway too)
+    if (runway) {
+      const sideW = (sw + 4 - runway.width - 3) / 2
+      const off = (runway.width + 3) / 2 + sideW / 2
+      add(new THREE.BoxGeometry(sideW, 1.1, 0.08), frame, -off, 0.55, sd + 1.4)
+      add(new THREE.BoxGeometry(sideW, 1.1, 0.08), frame, off, 0.55, sd + 1.4)
+      for (const x of [-(runway.width + 3) / 2, (runway.width + 3) / 2]) {
+        add(new THREE.BoxGeometry(0.08, 1.1, runway.length + 0.1), frame, x, 0.55, sd + 1.4 + runway.length / 2)
+      }
+      add(new THREE.BoxGeometry(runway.width + 3, 1.1, 0.08), frame, 0, 0.55, sd + runway.length + 1.5)
+    } else {
+      add(new THREE.BoxGeometry(sw + 4, 1.1, 0.08), frame, 0, 0.55, sd + 1.4)
+    }
   }
 
   /** The ticket areas: tinted floor with glowing edges, the area name on the floor, dark rails around it. */
@@ -222,9 +260,12 @@ export default class ArenaScene {
       const cz = zone.y + zone.h / 2
       this.zonePos.set(zone.key, { x: cx, z: cz })
 
+      const round = zone.shape === "ellipse"
       // tinted floor (clickable)
+      const padShape = round ? new THREE.CircleGeometry(0.5, 64) : new THREE.PlaneGeometry(zone.w - 0.2, zone.h - 0.2)
+      if (round) padShape.scale(zone.w - 0.2, zone.h - 0.2, 1)
       const pad = add(
-        new THREE.PlaneGeometry(zone.w - 0.2, zone.h - 0.2),
+        padShape,
         new THREE.MeshStandardMaterial({
           color: zone.color,
           emissive: zone.color,
@@ -243,7 +284,12 @@ export default class ArenaScene {
 
       // glowing edge line (soft glow from the bloom, like the theatre's marker)
       const edge = new THREE.MeshBasicMaterial({ color: zone.color, toneMapped: false })
-      for (const [w, d, x, z] of [
+      if (round) {
+        const ring = new THREE.RingGeometry(1 - 0.12 / Math.min(zone.w, zone.h), 1, 72)
+        ring.scale(zone.w / 2 - 0.15, zone.h / 2 - 0.15, 1)
+        add(ring, edge, cx, 0.03, cz).rotation.x = -Math.PI / 2
+      }
+      for (const [w, d, x, z] of round ? [] : [
         [zone.w - 0.2, 0.1, cx, zone.y + 0.15],
         [zone.w - 0.2, 0.1, cx, zone.y + zone.h - 0.15],
         [0.1, zone.h - 0.2, X(zone.x) + 0.15, cz],
@@ -258,17 +304,21 @@ export default class ArenaScene {
       const label = add(
         new THREE.PlaneGeometry(labelW, labelW / 4),
         new THREE.MeshBasicMaterial({
-          map: textTexture(zone.name.toUpperCase(), { w: 1024, h: 256, bg: "rgba(0,0,0,0)", color: "#f4efe6", size: 150 }),
+          map: textTexture((zone.label || zone.name).toUpperCase(), { w: 1024, h: 256, bg: "rgba(0,0,0,0)", color: "#f4efe6", size: 150 }),
           transparent: true,
           depthWrite: false,
         }),
         cx,
         0.04,
-        zone.y + zone.h - Math.min(1.6, zone.h * 0.22),
+        round ? cz + zone.h * 0.22 : zone.y + zone.h - Math.min(1.6, zone.h * 0.22),
       )
       label.rotation.x = -Math.PI / 2
 
       // dark wooden rails (1.1 m) around the area, with posts every 2.3 m
+      if (round) {
+        this.#roundRail(add, rail, cx, cz, zone.w / 2, zone.h / 2)
+        return
+      }
       const x0 = X(zone.x)
       const x1 = X(zone.x + zone.w)
       for (const [w, d, x, z] of [
@@ -293,6 +343,82 @@ export default class ArenaScene {
       }
     })
     this.#highlight()
+  }
+
+  /** Rail around a round area: short straight pieces between posts along the ellipse. */
+  #roundRail(add, rail, cx, cz, rx, rz) {
+    const around = Math.PI * (3 * (rx + rz) - Math.sqrt((3 * rx + rz) * (rx + 3 * rz))) // ellipse perimeter
+    const n = Math.max(10, Math.round(around / 2.3))
+    const point = (i) => {
+      const a = (i / n) * Math.PI * 2
+      return [cx + rx * Math.cos(a), cz + rz * Math.sin(a)]
+    }
+    for (let i = 0; i < n; i++) {
+      const [x0, z0] = point(i)
+      const [x1, z1] = point(i + 1)
+      const length = Math.hypot(x1 - x0, z1 - z0)
+      const bar = add(new THREE.BoxGeometry(length + 0.05, 0.07, 0.07), rail, (x0 + x1) / 2, 1.1, (z0 + z1) / 2)
+      bar.rotation.y = -Math.atan2(z1 - z0, x1 - x0)
+      add(new THREE.BoxGeometry(0.07, 1.1, 0.07), rail, x0, 0.55, z0)
+    }
+  }
+
+  /**
+   * Venue objects in the theatre style: dark wooden booths with a warm counter and a lit sign
+   * (bar, merch, toilets, first aid), doorways for the entrance, and a glowing green sign over the exits.
+   */
+  #buildObjects(add, mat, arena, X) {
+    const wood = mat("#2a1a10", { roughness: 0.6 })
+    const counter = mat("#3b2416", { roughness: 0.35 })
+    const brass = mat("#c9a46a", { roughness: 0.3, metalness: 0.7 })
+    const SIGNS = {
+      bar: ["BAR", "#ffcf8a"],
+      toilets: ["WC", "#f4efe6"],
+      entrance: ["ENTRANCE", "#cfe0ff"],
+      exit: ["EXIT", "#3ddc84"],
+      merch: ["MERCH", "#ffcf8a"],
+      firstaid: ["+ FIRST AID", "#ff6b7a"],
+    }
+    for (const object of arena.objects ?? []) {
+      const [text, color] = SIGNS[object.type] ?? [object.type.toUpperCase(), "#f4efe6"]
+      const cx = X(object.x + object.w / 2)
+      const cz = object.y + object.h / 2
+      const door = object.type === "entrance" || object.type === "exit"
+      let signY
+
+      if (door) {
+        // a dark door frame (two posts and a beam) with the doors in it
+        const H = 3.2
+        add(new THREE.BoxGeometry(0.35, H, object.h), wood, X(object.x) + 0.18, H / 2, cz)
+        add(new THREE.BoxGeometry(0.35, H, object.h), wood, X(object.x + object.w) - 0.18, H / 2, cz)
+        add(new THREE.BoxGeometry(object.w, 0.4, object.h), wood, cx, H - 0.2, cz)
+        add(new THREE.BoxGeometry(object.w - 0.7, H - 0.4, 0.08), mat(object.type === "exit" ? "#173525" : "#1d2433"), cx, (H - 0.4) / 2, cz)
+        signY = H + 0.45
+      } else {
+        // booth: walls, a counter in front, a brass edge
+        const H = object.type === "toilets" ? 2.8 : 2.4
+        add(new THREE.BoxGeometry(object.w, H, object.h), wood, cx, H / 2, cz)
+        add(new THREE.BoxGeometry(object.w + 0.2, 0.1, object.h + 0.5), counter, cx, 1.1, cz)
+        add(new THREE.BoxGeometry(object.w + 0.2, 0.05, 0.05), brass, cx, 1.16, cz + object.h / 2 + 0.25)
+        add(new THREE.BoxGeometry(object.w + 0.2, 0.05, 0.05), brass, cx, 1.16, cz - object.h / 2 - 0.25)
+        signY = H + 0.5
+      }
+
+      // lit sign on top, readable from both sides
+      const signW = Math.min(object.w, Math.max(1.6, text.length * 0.42))
+      const map = textTexture(object.label ? object.label.toUpperCase() : text, { w: 1024, h: 256, bg: "#0d0a10", color, size: 170 })
+      const face = new THREE.MeshBasicMaterial({ map, toneMapped: false })
+      for (const turn of [0, Math.PI]) {
+        const sign = add(new THREE.PlaneGeometry(signW, signW / 4), face, cx, signY, cz + (turn ? -0.06 : 0.06))
+        sign.rotation.y = turn
+      }
+      add(new THREE.BoxGeometry(signW + 0.12, signW / 4 + 0.12, 0.1), wood, cx, signY, cz)
+      if (object.type === "exit") {
+        const glow = new THREE.PointLight("#3ddc84", 6, 6, 2)
+        glow.position.set(cx, signY, cz + 0.6)
+        add.world.add(glow)
+      }
+    }
   }
 
   /** The chosen area gets a stronger tint, and the camera stands there in "zone" view. */
