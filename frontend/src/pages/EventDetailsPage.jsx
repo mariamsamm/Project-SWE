@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react"
+import ArenaPreview from "../Components/arena/ArenaPreview"
+import { arenaForEvent } from "../Components/arena/arenaModel"
 import SeatPicker from "../Components/SeatPicker"
 import TicketBooking from "../Components/TicketBooking"
 import { getEvents } from "../services/eventService"
+import { getArenaMap } from "../services/arenaService"
 import { getSeatMap } from "../services/seatService"
 
 function EventDetailsPage({ eventId }) {
@@ -9,6 +12,7 @@ function EventDetailsPage({ eventId }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [seatMap, setSeatMap] = useState(null)
+  const [arena, setArena] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -20,11 +24,18 @@ function EventDetailsPage({ eventId }) {
 
         // Events with a seat map show the seat picker instead of the ticket counter.
         // If the seat map can't load, the normal ticket counter still works.
-        const map = match ? await getSeatMap(match.id).catch(() => null) : null
+        // Standing arenas show the arena in 3D above the normal ticket counter.
+        const [map, arenaMap] = match
+          ? await Promise.all([
+              getSeatMap(match.id).catch(() => null),
+              getArenaMap(match.id).catch(() => null),
+            ])
+          : [null, null]
 
         if (active) {
           setEvent(match ?? null)
           setSeatMap(map?.enabled ? map : null)
+          setArena(map?.enabled || !match ? null : arenaForEvent(arenaMap, match.ticketCategories ?? []))
         }
       } catch {
         if (active) {
@@ -52,6 +63,8 @@ function EventDetailsPage({ eventId }) {
       {!loading && !error && event && (
         <article className={seatMap ? "event-details__card has-seat-map" : "event-details__card"}>
           {event.imageUrl && <img src={event.imageUrl} alt="" />}
+
+          {arena && <ArenaPreview arena={arena} title={event.title} />}
 
           <div className="event-details__body">
             <span>{event.category}</span>

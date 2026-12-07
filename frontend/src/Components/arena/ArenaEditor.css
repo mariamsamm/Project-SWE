@@ -1,0 +1,359 @@
+/* Organizer's standing-arena editor (Create event → Tickets → Arena map) */
+.arena-editor {
+  display: grid;
+  gap: 14px;
+}
+
+.arena-editor__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.arena-editor__sizes fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 14px 12px;
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 16px;
+}
+
+.arena-editor__sizes legend {
+  padding: 0 6px;
+  color: var(--eh-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.arena-editor__sizes label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.arena-editor .arena-editor__sizes input {
+  width: 78px;
+  min-height: 38px;
+  padding: 6px 10px;
+}
+
+.arena-editor__help,
+.arena-editor__note {
+  margin: 0;
+  color: var(--eh-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+/* the drawing: always dark, like a venue plan */
+.arena-editor__canvas {
+  overflow: hidden;
+  border-radius: 18px;
+  background: #0b0a12;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+}
+
+.arena-editor__canvas svg {
+  display: block;
+  width: 100%;
+  max-height: 560px;
+  touch-action: none;
+  user-select: none;
+}
+
+.arena-editor__floor {
+  fill: #1a1922;
+  stroke: rgb(255 255 255 / 28%);
+  stroke-width: 0.15;
+}
+
+.arena-editor__pit {
+  stroke: rgb(255 255 255 / 22%);
+  stroke-width: 0.08;
+  stroke-dasharray: 0.5 0.4;
+}
+
+.arena-editor__stage {
+  fill: #2a2438;
+  stroke: #c6ff3d;
+  stroke-width: 0.15;
+}
+
+.arena-editor__stage-text {
+  fill: #e9e4f7;
+  font-size: 1.2px;
+  font-weight: 700;
+  letter-spacing: 0.08px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.arena-editor__zone-box {
+  fill: color-mix(in srgb, var(--zone) 26%, transparent);
+  stroke: var(--zone);
+  stroke-width: 0.12;
+  cursor: move;
+  transition: fill 0.15s ease;
+}
+
+.arena-editor__zone-box:hover,
+.is-selected > .arena-editor__zone-box {
+  fill: color-mix(in srgb, var(--zone) 42%, transparent);
+}
+
+.is-selected > .arena-editor__zone-box {
+  stroke-width: 0.28;
+}
+
+.arena-editor__zone-box:focus-visible {
+  outline: none;
+  stroke: #ffffff;
+  stroke-width: 0.32;
+}
+
+.arena-editor__zone-name,
+.arena-editor__zone-size {
+  fill: #ffffff;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.arena-editor__zone-name {
+  font-size: 1.4px;
+  font-weight: 700;
+}
+
+.arena-editor__zone-size {
+  fill: rgb(255 255 255 / 72%);
+  font-size: 0.95px;
+}
+
+/* invisible strips to grab for resizing */
+.arena-editor__grip {
+  fill: transparent;
+}
+
+.arena-editor__grip:hover {
+  fill: rgb(255 255 255 / 16%);
+}
+
+.arena-editor__handle circle {
+  fill: #ffffff;
+  stroke: #0b0a12;
+  stroke-width: 0.2;
+  transition: r 0.15s ease;
+}
+
+.arena-editor__handle:hover circle {
+  r: 1;
+}
+
+/* list of areas under the drawing */
+.arena-editor__list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arena-editor__group {
+  display: grid;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 16px;
+  background: rgb(var(--eh-ink) / 3%);
+}
+
+.arena-editor__group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.arena-editor__group-head .arena-editor__add {
+  margin-left: auto;
+}
+
+.arena-editor__add,
+.arena-editor__item,
+.arena-editor__remove {
+  min-height: 36px;
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 999px;
+  background: rgb(var(--eh-ink) / 4%);
+  color: var(--eh-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.arena-editor__add {
+  padding: 0 14px;
+  font-weight: 600;
+}
+
+.arena-editor__areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.arena-editor__area {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.arena-editor__item {
+  padding: 0 12px;
+}
+
+.arena-editor__item[aria-pressed="true"] {
+  border-color: var(--eh-text);
+  font-weight: 600;
+}
+
+.arena-editor__remove {
+  width: 36px;
+  padding: 0;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.arena-editor__remove:hover {
+  border-color: #ff8a65;
+  color: #ff8a65;
+}
+
+.arena-editor__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.arena-editor__ok {
+  color: var(--eh-muted);
+}
+
+.arena-editor__warn {
+  margin: 0;
+  color: #ff8a65;
+  font-weight: 600;
+}
+
+.arena-editor__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.arena-editor__tools button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 999px;
+  background: rgb(var(--eh-ink) / 4%);
+  color: var(--eh-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.arena-editor__tools .arena-editor__preview-btn {
+  margin-left: auto;
+  background: var(--eh-btn);
+  box-shadow: var(--eh-btn-shadow);
+  color: var(--eh-on-btn);
+  font-weight: 600;
+}
+
+/* 3D preview, shared with the event page */
+.arena-editor__preview,
+.arena-preview__stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #05040a;
+}
+
+.arena-view3d {
+  width: 100%;
+  height: 400px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.arena-view3d:active {
+  cursor: grabbing;
+}
+
+.arena-view3d canvas {
+  display: block;
+}
+
+.arena-view3d--loading {
+  display: grid;
+  height: 400px;
+  place-items: center;
+  color: #a9a4ba;
+}
+
+.arena-editor__cams,
+.arena-preview__cams {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: calc(100% - 20px);
+  padding: 4px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 999px;
+  background: rgb(20 18 28 / 70%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.arena-editor__cams button,
+.arena-preview__cams button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #c9c4d8;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.arena-editor__cams button[aria-pressed="true"],
+.arena-preview__cams button[aria-pressed="true"] {
+  background: linear-gradient(180deg, rgb(255 255 255 / 24%), rgb(255 255 255 / 6%));
+  color: #fff;
+}
+
+@media (max-width: 600px) {
+  .arena-view3d,
+  .arena-view3d--loading {
+    height: 300px;
+  }
+
+  .arena-editor__tools .arena-editor__preview-btn {
+    margin-left: 0;
+  }
+}
