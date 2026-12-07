@@ -1,0 +1,73 @@
+/* Event page: 3D standing arena above the ticket counter */
+.arena-preview {
+  display: grid;
+  gap: 12px;
+  grid-column: 1 / -1;
+}
+
+.arena-preview__head h2 {
+  margin: 0 0 4px;
+}
+
+.arena-preview__head p {
+  margin: 0;
+  color: var(--eh-muted);
+}
+
+.arena-preview .arena-view3d {
+  height: clamp(340px, 58vh, 560px);
+}
+
+.arena-preview__zones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arena-preview__zones button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 999px;
+  background: rgb(var(--eh-ink) / 4%);
+  color: var(--eh-text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.arena-preview__zones button:hover {
+  transform: scale(1.03);
+}
+
+.arena-preview__zones button[aria-pressed="true"] {
+  border-color: var(--eh-text);
+  font-weight: 600;
+}
+
+.arena-preview__zones span:last-child {
+  color: var(--eh-muted);
+}
+
+.arena-preview__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena-preview__zones button {
+    transition: none;
+  }
+
+  .arena-preview__zones button:hover {
+    transform: none;
+  }
+}
