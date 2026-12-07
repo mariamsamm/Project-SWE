@@ -8,7 +8,9 @@ import { api, toBackendDate } from "./api"
 import { getSession, requireSession } from "./authService"
 import { getCategories } from "./eventService"
 import { toBooking, toEvent } from "./mappers"
+import { toArenaPayload } from "../Components/arena/arenaModel"
 import { toPayload } from "../Components/seatEditorModel"
+import { saveArenaSettings } from "./arenaService"
 import { saveSeatMapSettings } from "./seatService"
 
 function organizerPath() {
@@ -179,6 +181,12 @@ export async function saveEvent(form, { submit, eventId = null }) {
   if (form.seatMap?.enabled || form.seatMap?.wasEnabled) {
     const seatMap = form.venueType === "THEATRE" ? form.seatMap : { enabled: false }
     await saveSeatMapSettings(saved.id, toPayload(seatMap, form.tickets))
+  }
+
+  // Standing arena map: same rule, only when it is on or was on before.
+  if (form.arena?.enabled || form.arena?.wasEnabled) {
+    const arena = form.venueType === "ARENA" ? form.arena : { enabled: false }
+    await saveArenaSettings(saved.id, toArenaPayload(arena, form.tickets))
   }
 
   if (submit) return toEvent(await api(`${base}/events/${saved.id}/submit`, { method: "POST" }))
