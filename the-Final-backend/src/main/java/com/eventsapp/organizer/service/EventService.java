@@ -225,7 +225,8 @@ public class EventService {
 
     /**
      * Updates the ticket categories by name: same name = same ticket (price and capacity change),
-     * new name = new ticket. A ticket that already has registrations cannot be removed,
+     * new name = new ticket. The order of the list is saved too (it is the order buyers see).
+     * A ticket that already has registrations cannot be removed,
      * and its capacity cannot go below the tickets already reserved.
      */
     private void syncTickets(Event event, List<TicketRequest> requested) {
@@ -236,6 +237,7 @@ public class EventService {
             existing.put(t.getName().trim().toLowerCase(), t);
         }
 
+        int position = 0;
         for (TicketRequest r : requested) {
             String name = r.name().trim();
             BigDecimal price = r.price().setScale(2, RoundingMode.HALF_UP);
@@ -254,6 +256,18 @@ public class EventService {
                 ticket.setPrice(price);
                 ticket.setCapacity(r.capacity());
             }
+            ticket.setPosition(position++);
+
+            // optional settings
+            String description = r.description() == null ? null : r.description().trim();
+            ticket.setDescription(description == null || description.isEmpty() ? null : description);
+            if (r.saleStart() != null && r.saleEnd() != null && !r.saleEnd().isAfter(r.saleStart())) {
+                throw new BadRequestException("Ticket \"" + name + "\": the sale end must be after the sale start.");
+            }
+            ticket.setSaleStart(r.saleStart());
+            ticket.setSaleEnd(r.saleEnd());
+            ticket.setMaxPerOrder(r.maxPerOrder());
+            ticket.setPaused(Boolean.TRUE.equals(r.paused()));
         }
 
         for (TicketCategory removed : existing.values()) {

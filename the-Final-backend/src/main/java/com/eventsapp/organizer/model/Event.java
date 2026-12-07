@@ -97,7 +97,7 @@ public class Event {
     private LocalDateTime updatedAt;
 
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("id ASC")
+    @OrderBy("position ASC, id ASC") // the order the organizer chose
     private List<TicketCategory> tickets = new ArrayList<>();
 
     /** Table "event_facilities" (event_id, facility). */
