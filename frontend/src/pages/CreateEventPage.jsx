@@ -355,6 +355,7 @@ function CreateEventPage({ eventId: initialId }) {
   const [form, setForm] = useState(emptyForm)
   const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(emptyForm()))
   const [step, setStep] = useState(0)
+  const [dragKey, setDragKey] = useState(null) // ticket type being dragged to a new place
   const [touched, setTouched] = useState({})
   const [checkedSteps, setCheckedSteps] = useState([])
   const [busy, setBusy] = useState(false)
@@ -537,6 +538,18 @@ function CreateEventPage({ eventId: initialId }) {
       arena: arena.enabled && !arena.layout ? { ...arena, layout: makeArena(current.tickets) } : arena,
     }))
     setFormError("")
+  }
+
+  /** Move a ticket type to another place in the list (the order buyers see). */
+  function moveTicket(key, toIndex) {
+    setForm((current) => {
+      const from = current.tickets.findIndex((ticket) => ticket.key === key)
+      if (from < 0 || toIndex < 0 || toIndex >= current.tickets.length || from === toIndex) return current
+      const tickets = [...current.tickets]
+      const [moved] = tickets.splice(from, 1)
+      tickets.splice(toIndex, 0, moved)
+      return { ...current, tickets }
+    })
   }
 
   function updateTicket(key, field, value) {
@@ -921,13 +934,61 @@ function CreateEventPage({ eventId: initialId }) {
 
                   <div className="ce-tickets">
                     <div className="ce-tickets__head" aria-hidden="true">
+                      <span />
                       <span>{sections ? "Section" : "Name"}</span>
                       <span>Price (EGP)</span>
                       <span>{sections ? "Seats (painted)" : "Seats"}</span>
                       <span />
                     </div>
                     {form.tickets.map((ticket, index) => (
-                      <div key={ticket.key} className="ce-ticket">
+                      <div
+                        key={ticket.key}
+                        className={dragKey === ticket.key ? "ce-ticket is-dragging" : "ce-ticket"}
+                        draggable={dragKey === ticket.key}
+                        onDragStart={(event) => {
+                          event.dataTransfer.effectAllowed = "move"
+                          event.dataTransfer.setData("text/plain", ticket.key)
+                        }}
+                        onDragOver={(event) => {
+                          if (!dragKey) return
+                          event.preventDefault()
+                          moveTicket(dragKey, index)
+                        }}
+                        onDragEnd={() => setDragKey(null)}
+                        onDrop={(event) => {
+                          event.preventDefault()
+                          setDragKey(null)
+                        }}
+                      >
+                        <div className="ce-ticket__move">
+                          <span
+                            className="ce-ticket__grip"
+                            title="Drag to change the order"
+                            aria-hidden="true"
+                            onPointerDown={() => setDragKey(ticket.key)}
+                            onPointerUp={() => setDragKey(null)}
+                          >
+                            ⋮⋮
+                          </span>
+                          <button
+                            type="button"
+                            className="ce-ticket__arrow"
+                            aria-label={`Move ${ticket.name || `ticket ${index + 1}`} up`}
+                            disabled={index === 0}
+                            onClick={() => moveTicket(ticket.key, index - 1)}
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            className="ce-ticket__arrow"
+                            aria-label={`Move ${ticket.name || `ticket ${index + 1}`} down`}
+                            disabled={index === form.tickets.length - 1}
+                            onClick={() => moveTicket(ticket.key, index + 1)}
+                          >
+                            ↓
+                          </button>
+                        </div>
                         <div>
                           <label className="visually-hidden" htmlFor={`${ticket.key}-name`}>
                             Ticket {index + 1} name
