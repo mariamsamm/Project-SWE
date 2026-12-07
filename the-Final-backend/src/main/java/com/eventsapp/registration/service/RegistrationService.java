@@ -101,6 +101,22 @@ public class RegistrationService {
                 throw new BadRequestException("Ticket type " + selection.ticketCategoryId()
                         + " does not belong to this event.");
             }
+            // optional ticket settings chosen by the organizer
+            if (ticket.isPaused()) {
+                throw new ConflictException("\"" + ticket.getName() + "\" tickets are not on sale right now.");
+            }
+            LocalDateTime now = LocalDateTime.now();
+            if (ticket.getSaleStart() != null && now.isBefore(ticket.getSaleStart())) {
+                throw new ConflictException("\"" + ticket.getName() + "\" tickets are not on sale yet.");
+            }
+            if (ticket.getSaleEnd() != null && !now.isBefore(ticket.getSaleEnd())) {
+                throw new ConflictException("Sales of \"" + ticket.getName() + "\" tickets have ended.");
+            }
+            if (ticket.getMaxPerOrder() != null && selection.quantity() > ticket.getMaxPerOrder()) {
+                throw new BadRequestException("You can buy up to " + ticket.getMaxPerOrder()
+                        + " \"" + ticket.getName() + "\" tickets per booking.");
+            }
+
             int left = ticket.getCapacity() - reserved.getOrDefault(ticket.getId(), 0);
             if (selection.quantity() > left) {
                 throw new ConflictException("Not enough \"" + ticket.getName() + "\" tickets left (" + Math.max(0, left) + " left).");
