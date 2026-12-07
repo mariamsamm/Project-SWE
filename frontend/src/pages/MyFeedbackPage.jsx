@@ -54,10 +54,8 @@ function MyFeedbackPage({ saved }) {
 
   return (
     <main className="account-page account-page--wide">
-      <div className="feedback-page__top">
-        <h1>My feedback</h1>
-        <a className="btn-secondary" href={pageUrl("feedback")}>Rate the website</a>
-      </div>
+      <h1>My feedback</h1>
+      <p className="account-page__intro">Your ratings of events you attended, and of the website.</p>
 
       {SAVED_NOTES[saved] && <p role="status" className="field-hint">{SAVED_NOTES[saved]}</p>}
       {error && <p role="alert" className="form-alert">{error}</p>}
@@ -66,7 +64,7 @@ function MyFeedbackPage({ saved }) {
 
       {status === "ready" && list.length === 0 && (
         <div className="empty-state">
-          <p>You haven&apos;t sent any feedback yet. You can rate an event from My tickets once it has started.</p>
+          <p>You haven&apos;t sent any feedback yet. You can rate an event from its ticket after you attend it.</p>
           <a className="btn-primary" href={pageUrl("registrations")}>Go to My tickets</a>
         </div>
       )}
@@ -80,7 +78,12 @@ function MyFeedbackPage({ saved }) {
               showEvent
               actions={
                 <>
-                  <a className="btn-secondary" href={pageUrl("feedback", { edit: feedback.feedbackId })}>Edit</a>
+                  <a
+                    className="btn-secondary"
+                    href={pageUrl(feedback.eventId ? "feedback" : "website-feedback", { edit: feedback.feedbackId })}
+                  >
+                    Edit
+                  </a>
                   <button type="button" className="btn-secondary" onClick={() => setToDelete(feedback)}>
                     Delete
                   </button>
