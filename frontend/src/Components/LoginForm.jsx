@@ -1,11 +1,13 @@
 import { useState } from "react"
 import { login } from "../services/authService"
+import VerifyEmailForm from "./VerifyEmailForm"
 
 // Used by the Login page and by the "sign in to book" dialog on Event Details.
 function LoginForm({ onSuccess, idPrefix = "login", onCancel }) {
   const [values, setValues] = useState({ email: "", password: "" })
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
+  const [pendingEmail, setPendingEmail] = useState("") // set when the account is not verified yet
 
   function update(event) {
     setValues((current) => ({ ...current, [event.target.name]: event.target.value }))
@@ -20,9 +22,26 @@ function LoginForm({ onSuccess, idPrefix = "login", onCancel }) {
       const session = await login(values.email, values.password)
       onSuccess(session)
     } catch (caught) {
-      setError(caught.message)
+      // The password was right but the email code was never entered: show the code form.
+      if (caught.status === 403 && /verify your email/i.test(caught.message)) {
+        setPendingEmail(values.email.trim().toLowerCase())
+      } else {
+        setError(caught.message)
+      }
       setBusy(false)
     }
+  }
+
+  if (pendingEmail) {
+    return (
+      <VerifyEmailForm
+        email={pendingEmail}
+        idPrefix={`${idPrefix}-verify`}
+        justSent={false}
+        onBack={() => setPendingEmail("")}
+        onVerified={onSuccess}
+      />
+    )
   }
 
   return (
