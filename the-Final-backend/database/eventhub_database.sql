@@ -158,6 +158,13 @@ CREATE TABLE ticket_categories (
     name      VARCHAR(100)   NOT NULL,
     price     DECIMAL(10, 2) NOT NULL DEFAULT 0,
     capacity  INT            NOT NULL,
+    sort_order INT           NOT NULL DEFAULT 0,   -- the order the organizer chose (0 = first)
+    -- optional ticket settings (NULL / FALSE = not used)
+    description   VARCHAR(200) NULL,               -- short line under the name
+    sale_start    DATETIME     NULL,               -- early bird: on sale from ...
+    sale_end      DATETIME     NULL,               -- ... until
+    max_per_order INT          NULL,               -- most tickets of this type per booking (1-10)
+    paused        BOOLEAN      NOT NULL DEFAULT FALSE, -- hidden from buyers, not deleted
     PRIMARY KEY (id),
     UNIQUE KEY uk_ticket_category (event_id, name),
     CONSTRAINT fk_ticket_categories_event FOREIGN KEY (event_id) REFERENCES events (id) ON DELETE CASCADE,
