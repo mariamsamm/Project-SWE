@@ -78,7 +78,41 @@ function duration(start, end) {
 /* ---------- form data ---------- */
 
 let ticketKey = 0
-const newTicket = (name = "", price = "0", capacity = "50") => ({ key: `t${++ticketKey}`, name, price, capacity })
+// The optional settings start empty (= not used).
+const newTicket = (name = "", price = "0", capacity = "50", extra = {}) => ({
+  key: `t${++ticketKey}`,
+  name,
+  price,
+  capacity,
+  description: "",
+  saleStart: "",
+  saleEnd: "",
+  maxPerOrder: "",
+  paused: false,
+  ...extra,
+})
+
+/** "VIP 1" -> "VIP 2", "VIP" -> "VIP 2", skipping names that are already used. */
+function copyName(name, tickets) {
+  const used = new Set(tickets.map((ticket) => ticket.name.trim().toLowerCase()))
+  const match = name.trim().match(/^(.*?)\s*(\d+)$/)
+  const base = (match ? match[1] : name.trim()) || "Ticket"
+  let n = match ? Number(match[2]) + 1 : 2
+  while (used.has(`${base} ${n}`.toLowerCase())) n++
+  return `${base} ${n}`
+}
+
+const OPTION_FIELDS = ["description", "saleEnd", "maxPerOrder"]
+
+/** Short tags for the optional settings that are in use (shown on the ticket row). */
+function ticketTags(ticket) {
+  const tags = []
+  if (ticket.paused) tags.push("Paused")
+  if (ticket.saleStart || ticket.saleEnd) tags.push("Sale dates")
+  if (ticket.maxPerOrder) tags.push(`Max ${ticket.maxPerOrder} per order`)
+  if (ticket.description?.trim()) tags.push("Description")
+  return tags
+}
 
 function emptyForm() {
   return {
@@ -114,7 +148,15 @@ function formFromEvent(event) {
     tickets: (event.ticketCategories?.length
       ? event.ticketCategories
       : [{ name: "General Admission", price: 0, capacity: event.capacity ?? 50 }]
-    ).map((ticket) => newTicket(ticket.name, String(ticket.price), String(ticket.capacity))),
+    ).map((ticket) =>
+      newTicket(ticket.name, String(ticket.price), String(ticket.capacity), {
+        description: ticket.description ?? "",
+        saleStart: toInput(ticket.saleStart),
+        saleEnd: toInput(ticket.saleEnd),
+        maxPerOrder: ticket.maxPerOrder ? String(ticket.maxPerOrder) : "",
+        paused: Boolean(ticket.paused),
+      })
+    ),
     venueType: "OTHER", // becomes THEATRE / ARENA below when the event has a seat map / arena map
     facilities: event.facilities ?? [],
     imageUrl: event.imageUrl ?? "",
@@ -177,6 +219,15 @@ function validate(form) {
     if (!Number.isInteger(capacity) || capacity < 1)
       errors[`${ticket.key}-capacity`] = usesSeatMap(form) ? "Paint at least 1 seat for this section." : "At least 1 seat."
     else seats += capacity
+
+    // optional settings: only checked when filled in
+    if ((ticket.description ?? "").trim().length > 200) errors[`${ticket.key}-description`] = "Keep it under 200 characters."
+    if (ticket.saleStart && ticket.saleEnd && time(ticket.saleEnd) <= time(ticket.saleStart))
+      errors[`${ticket.key}-saleEnd`] = "The sale must end after it starts."
+    if (ticket.maxPerOrder !== "" && ticket.maxPerOrder !== undefined) {
+      const max = Number(ticket.maxPerOrder)
+      if (!Number.isInteger(max) || max < 1 || max > 10) errors[`${ticket.key}-maxPerOrder`] = "Choose 1 to 10, or leave it empty."
+    }
   }
   if (seats > 10000) errors.tickets = "The total can't be more than 10,000 seats."
 
@@ -356,6 +407,7 @@ function CreateEventPage({ eventId: initialId }) {
   const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(emptyForm()))
   const [step, setStep] = useState(0)
   const [dragKey, setDragKey] = useState(null) // ticket type being dragged to a new place
+  const [optionsOpen, setOptionsOpen] = useState([]) // ticket types showing "More options"
   const [touched, setTouched] = useState({})
   const [checkedSteps, setCheckedSteps] = useState([])
   const [busy, setBusy] = useState(false)
@@ -539,6 +591,23 @@ function CreateEventPage({ eventId: initialId }) {
     }))
     setFormError("")
   }
+
+  /** Copy a ticket type right under it ("VIP 1" -> "VIP 2"), with all its settings. */
+  function duplicateTicket(key) {
+    setForm((current) => {
+      const index = current.tickets.findIndex((ticket) => ticket.key === key)
+      if (index < 0 || current.tickets.length >= MAX_TICKET_TYPES) return current
+      const source = current.tickets[index]
+      const { key: _key, ...settings } = source
+      const copy = newTicket("", "0", "50", { ...settings, name: copyName(source.name, current.tickets) })
+      const tickets = [...current.tickets]
+      tickets.splice(index + 1, 0, copy)
+      return { ...current, tickets }
+    })
+  }
+
+  const toggleOptions = (key) =>
+    setOptionsOpen((open) => (open.includes(key) ? open.filter((item) => item !== key) : [...open, key]))
 
   /** Move a ticket type to another place in the list (the order buyers see). */
   function moveTicket(key, toIndex) {
@@ -1058,6 +1127,117 @@ function CreateEventPage({ eventId: initialId }) {
                         >
                           ×
                         </button>
+
+                        {/* optional settings: none of them is needed */}
+                        <div className="ce-ticket__extra">
+                          <button
+                            type="button"
+                            className="ce-ticket__link"
+                            aria-expanded={optionsOpen.includes(ticket.key) || OPTION_FIELDS.some((f) => showTicketError(`${ticket.key}-${f}`))}
+                            aria-controls={`${ticket.key}-options`}
+                            onClick={() => toggleOptions(ticket.key)}
+                          >
+                            ⚙ More options (optional)
+                          </button>
+                          <button
+                            type="button"
+                            className="ce-ticket__link"
+                            disabled={form.tickets.length >= MAX_TICKET_TYPES}
+                            onClick={() => duplicateTicket(ticket.key)}
+                          >
+                            ⧉ Duplicate
+                          </button>
+                          {ticketTags(ticket).map((tag) => (
+                            <span key={tag} className={tag === "Paused" ? "ce-ticket__tag is-paused" : "ce-ticket__tag"}>
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+
+                        {(optionsOpen.includes(ticket.key) || OPTION_FIELDS.some((f) => showTicketError(`${ticket.key}-${f}`))) && (
+                          <div className="ce-ticket__options" id={`${ticket.key}-options`}>
+                            <div className="ce-ticket__option ce-ticket__option--wide">
+                              <label htmlFor={`${ticket.key}-description`}>
+                                Description <small>(optional)</small>
+                              </label>
+                              <input
+                                {...describe(`${ticket.key}-description`, showTicketError(`${ticket.key}-description`))}
+                                type="text"
+                                maxLength={200}
+                                value={ticket.description}
+                                placeholder="e.g. Includes a drink and merch"
+                                onChange={(event) => updateTicket(ticket.key, "description", event.target.value)}
+                                onBlur={blur(`${ticket.key}-description`)}
+                              />
+                              {showTicketError(`${ticket.key}-description`) && (
+                                <p className="ce-field__error" id={`${ticket.key}-description-error`}>
+                                  {errors[`${ticket.key}-description`]}
+                                </p>
+                              )}
+                            </div>
+                            <div className="ce-ticket__option">
+                              <label htmlFor={`${ticket.key}-saleStart`}>
+                                On sale from <small>(optional)</small>
+                              </label>
+                              <input
+                                id={`${ticket.key}-saleStart`}
+                                type="datetime-local"
+                                value={ticket.saleStart}
+                                onChange={(event) => updateTicket(ticket.key, "saleStart", event.target.value)}
+                              />
+                            </div>
+                            <div className="ce-ticket__option">
+                              <label htmlFor={`${ticket.key}-saleEnd`}>
+                                On sale until <small>(optional)</small>
+                              </label>
+                              <input
+                                {...describe(`${ticket.key}-saleEnd`, showTicketError(`${ticket.key}-saleEnd`))}
+                                type="datetime-local"
+                                value={ticket.saleEnd}
+                                onChange={(event) => updateTicket(ticket.key, "saleEnd", event.target.value)}
+                                onBlur={blur(`${ticket.key}-saleEnd`)}
+                              />
+                              {showTicketError(`${ticket.key}-saleEnd`) && (
+                                <p className="ce-field__error" id={`${ticket.key}-saleEnd-error`}>
+                                  {errors[`${ticket.key}-saleEnd`]}
+                                </p>
+                              )}
+                            </div>
+                            <div className="ce-ticket__option">
+                              <label htmlFor={`${ticket.key}-maxPerOrder`}>
+                                Max per order <small>(optional)</small>
+                              </label>
+                              <input
+                                {...describe(`${ticket.key}-maxPerOrder`, showTicketError(`${ticket.key}-maxPerOrder`))}
+                                type="number"
+                                min="1"
+                                max="10"
+                                step="1"
+                                inputMode="numeric"
+                                placeholder="No limit"
+                                value={ticket.maxPerOrder}
+                                onChange={(event) => updateTicket(ticket.key, "maxPerOrder", event.target.value)}
+                                onBlur={blur(`${ticket.key}-maxPerOrder`)}
+                              />
+                              {showTicketError(`${ticket.key}-maxPerOrder`) && (
+                                <p className="ce-field__error" id={`${ticket.key}-maxPerOrder-error`}>
+                                  {errors[`${ticket.key}-maxPerOrder`]}
+                                </p>
+                              )}
+                            </div>
+                            <label className="ce-ticket__pause">
+                              <input
+                                type="checkbox"
+                                checked={ticket.paused}
+                                onChange={(event) => updateTicket(ticket.key, "paused", event.target.checked)}
+                              />
+                              <span>
+                                <strong>Pause sales</strong>
+                                <small>Hide this ticket from buyers without deleting it.</small>
+                              </span>
+                            </label>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
