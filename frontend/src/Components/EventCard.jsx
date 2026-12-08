@@ -1,4 +1,5 @@
 import "./EventCard.css"
+import SafeImage from "./SafeImage"
 
 /** Lowest ticket price, or null when the event has no ticket types. */
 function lowestPrice(event) {
@@ -26,11 +27,12 @@ function EventCard({ event }) {
       href={`/?event=${encodeURIComponent(event.id)}`}
       aria-label={`View tickets for ${event.title}`}
     >
-      {event.imageUrl ? (
-        <img className="event-card__thumb" src={event.imageUrl} alt="" loading="lazy" />
-      ) : (
-        <span className="event-card__thumb" aria-hidden="true" />
-      )}
+      <SafeImage
+        className="event-card__thumb"
+        src={event.imageUrl}
+        loading="lazy"
+        fallback={<span className="event-card__thumb" aria-hidden="true" />}
+      />
 
       <span className="event-card__body">
         <strong className="event-card__title">{event.title}</strong>
