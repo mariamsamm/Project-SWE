@@ -29,7 +29,7 @@
     transform 0.45s var(--eh-ease-spring, ease);
 }
 
-/* Footer on screen: the sidebar sinks into the background instead of covering it */
+/* Hero picture or footer on screen: the sidebar sinks into the background instead of covering them */
 .category-sidebar.is-behind {
   opacity: 0;
   filter: blur(8px);

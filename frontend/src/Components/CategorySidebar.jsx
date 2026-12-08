@@ -103,23 +103,36 @@ function Icon({ name }) {
   }
 }
 
-/** True while the page footer is on screen, so the floating sidebar can fade away instead of covering it. */
-function useFooterInView() {
-  const [inView, setInView] = useState(false)
+// Parts of the page the floating sidebar must not cover, and how far into the screen they count.
+const COVERED_PARTS = [
+  // The moving hero picture at the top: hide until it has scrolled above the middle of the screen.
+  { selector: ".home-hero", rootMargin: "0px 0px -55% 0px" },
+  // The footer: hide just as it comes up.
+  { selector: ".site-footer", rootMargin: "0px 0px -80px 0px" },
+]
+
+/** True while the hero picture or the footer is on screen, so the sidebar only shows over the events. */
+function useCoveringPartInView() {
+  const [visible, setVisible] = useState({})
 
   useEffect(() => {
-    const footer = document.querySelector(".site-footer")
-    if (!footer || !("IntersectionObserver" in window)) return
+    if (!("IntersectionObserver" in window)) return
     // Only the floating (desktop) sidebar hides; on small screens it is a normal bar in the page.
     const floating = window.matchMedia("(min-width: 1101px)")
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting && floating.matches), {
-      rootMargin: "0px 0px -80px 0px", // start fading just as the footer comes up
+    const observers = COVERED_PARTS.map(({ selector, rootMargin }) => {
+      const element = document.querySelector(selector)
+      if (!element) return null
+      const observer = new IntersectionObserver(
+        ([entry]) => setVisible((current) => ({ ...current, [selector]: entry.isIntersecting && floating.matches })),
+        { rootMargin },
+      )
+      observer.observe(element)
+      return observer
     })
-    observer.observe(footer)
-    return () => observer.disconnect()
+    return () => observers.forEach((observer) => observer?.disconnect())
   }, [])
 
-  return inView
+  return Object.values(visible).some(Boolean)
 }
 
 /**
@@ -134,14 +147,14 @@ function CategorySidebar({ categories, active, onChange }) {
   const navRef = useRef(null)
   const itemRefs = useRef([])
   const selected = items.findIndex((item) => item.name === active)
-  const nearFooter = useFooterInView()
+  const hidden = useCoveringPartInView()
 
   return (
     <nav
-      className={nearFooter ? "category-sidebar is-behind" : "category-sidebar"}
+      className={hidden ? "category-sidebar is-behind" : "category-sidebar"}
       aria-label="Event categories"
-      aria-hidden={nearFooter || undefined}
-      inert={nearFooter || undefined}
+      aria-hidden={hidden || undefined}
+      inert={hidden || undefined}
       ref={navRef}
     >
       {items.map((item, index) => (
