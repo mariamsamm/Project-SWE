@@ -6,6 +6,7 @@ import TicketBooking from "../Components/TicketBooking"
 import { getEvents } from "../services/eventService"
 import { getArenaMap } from "../services/arenaService"
 import { getSeatMap } from "../services/seatService"
+import SafeImage from "../Components/SafeImage"
 
 function EventDetailsPage({ eventId }) {
   const [event, setEvent] = useState(null)
@@ -62,7 +63,7 @@ function EventDetailsPage({ eventId }) {
 
       {!loading && !error && event && (
         <article className={seatMap ? "event-details__card has-seat-map" : "event-details__card"}>
-          {event.imageUrl && <img src={event.imageUrl} alt="" />}
+          <SafeImage src={event.imageUrl} />
 
           {arena && <ArenaPreview arena={arena} title={event.title} />}
 
