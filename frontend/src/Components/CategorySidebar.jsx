@@ -1,4 +1,4 @@
-import { useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import SlidingPill from "./SlidingPill"
 import "./CategorySidebar.css"
 
@@ -103,6 +103,38 @@ function Icon({ name }) {
   }
 }
 
+// Parts of the page the floating sidebar must not cover, and how far into the screen they count.
+const COVERED_PARTS = [
+  // The moving hero picture at the top: hide until it has scrolled above the middle of the screen.
+  { selector: ".home-hero", rootMargin: "0px 0px -55% 0px" },
+  // The footer: hide just as it comes up.
+  { selector: ".site-footer", rootMargin: "0px 0px -80px 0px" },
+]
+
+/** True while the hero picture or the footer is on screen, so the sidebar only shows over the events. */
+function useCoveringPartInView() {
+  const [visible, setVisible] = useState({})
+
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return
+    // Only the floating (desktop) sidebar hides; on small screens it is a normal bar in the page.
+    const floating = window.matchMedia("(min-width: 1101px)")
+    const observers = COVERED_PARTS.map(({ selector, rootMargin }) => {
+      const element = document.querySelector(selector)
+      if (!element) return null
+      const observer = new IntersectionObserver(
+        ([entry]) => setVisible((current) => ({ ...current, [selector]: entry.isIntersecting && floating.matches })),
+        { rootMargin },
+      )
+      observer.observe(element)
+      return observer
+    })
+    return () => observers.forEach((observer) => observer?.disconnect())
+  }, [])
+
+  return Object.values(visible).some(Boolean)
+}
+
 /**
  * Floating glass sidebar with one button per event category.
  * categories: category names (built from the events, so it stays dynamic)
@@ -115,9 +147,16 @@ function CategorySidebar({ categories, active, onChange }) {
   const navRef = useRef(null)
   const itemRefs = useRef([])
   const selected = items.findIndex((item) => item.name === active)
+  const hidden = useCoveringPartInView()
 
   return (
-    <nav className="category-sidebar" aria-label="Event categories" ref={navRef}>
+    <nav
+      className={hidden ? "category-sidebar is-behind" : "category-sidebar"}
+      aria-label="Event categories"
+      aria-hidden={hidden || undefined}
+      inert={hidden || undefined}
+      ref={navRef}
+    >
       {items.map((item, index) => (
         <button
           key={item.label}

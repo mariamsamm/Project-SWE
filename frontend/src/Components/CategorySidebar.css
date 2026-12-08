@@ -23,6 +23,18 @@
   box-shadow: var(--eh-glass-shadow);
   transform: translateY(-40%);
   scrollbar-width: none;
+  transition:
+    opacity 0.45s ease,
+    filter 0.45s ease,
+    transform 0.45s var(--eh-ease-spring, ease);
+}
+
+/* Hero picture or footer on screen: the sidebar sinks into the background instead of covering them */
+.category-sidebar.is-behind {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(-40%) scale(0.85);
+  pointer-events: none;
 }
 
 .category-sidebar__item {
@@ -121,6 +133,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .category-sidebar,
   .category-sidebar__item,
   .category-sidebar__pill.is-animated {
     transition: none;
