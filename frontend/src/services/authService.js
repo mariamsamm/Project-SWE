@@ -181,3 +181,24 @@ export async function updateUser(userId, { suspended }) {
     body: { active: !suspended },
   })
 }
+
+/* ---------- profile ---------- */
+
+/** The full account of a user: name, email, phone, date of birth, role (and organization for organizers). */
+export async function getProfile(userId) {
+  return toUser(await api(`/api/users/${userId}`))
+}
+
+/**
+ * Saves a new name and phone. The email is sent unchanged: the backend refuses to change a verified email.
+ * The logged-in session is refreshed so the new name shows everywhere at once.
+ */
+export async function updateProfile(userId, { name, email, phone }) {
+  const user = await api(`/api/users/${userId}/profile`, {
+    method: "PUT",
+    body: { fullName: name.trim(), email: normalizeEmail(email), phone: phone?.trim() || null },
+  })
+  const updated = toUser(user)
+  if (getSession()?.id === updated.id) setSession(updated)
+  return updated
+}

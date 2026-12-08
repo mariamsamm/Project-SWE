@@ -17,6 +17,7 @@ function getColumns(session) {
           { label: "Dashboard", href: pageUrl("organizer") },
           { label: "Create event", href: pageUrl("create-event") },
           { label: "My activity", href: pageUrl("history") },
+          { label: "My profile", href: pageUrl("profile") },
         ]
       : session.role === "ADMIN"
         ? [
@@ -27,6 +28,7 @@ function getColumns(session) {
             { label: "My tickets", href: pageUrl("registrations") },
             { label: "My feedback", href: pageUrl("my-feedback") },
             { label: "My activity", href: pageUrl("history") },
+            { label: "My profile", href: pageUrl("profile") },
           ]
 
   return [
