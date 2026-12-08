@@ -12,6 +12,7 @@ import {
 } from "../services/organizerService"
 import { goTo, pageUrl } from "../utils/navigation"
 import "./OrganizerPages.css"
+import SafeImage from "../Components/SafeImage"
 
 const FILTERS = [
   { status: "ALL", label: "All" },
@@ -241,13 +242,15 @@ function EventCard({ event, onSubmit }) {
   return (
     <article className="organizer-event">
       <div className="organizer-event__poster">
-        {event.imageUrl ? (
-          <img src={event.imageUrl} alt="" loading="lazy" />
-        ) : (
-          <span className="organizer-event__placeholder" aria-hidden="true">
-            {initials(event.title)}
-          </span>
-        )}
+        <SafeImage
+          src={event.imageUrl}
+          loading="lazy"
+          fallback={
+            <span className="organizer-event__placeholder" aria-hidden="true">
+              {initials(event.title)}
+            </span>
+          }
+        />
         <StatusBadge status={event.status} />
         <span className={`organizer-event__countdown${when.past ? " is-past" : ""}`}>{when.text}</span>
       </div>
