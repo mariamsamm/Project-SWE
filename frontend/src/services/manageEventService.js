@@ -8,6 +8,7 @@ import { api } from "./api"
 import { requireSession } from "./authService"
 import { toRow } from "./mappers"
 import { effectiveStatus, getMyEvents } from "./organizerService"
+import { codeFromScan } from "../utils/ticketLink"
 
 function base() {
   return `/api/organizers/${requireSession("ORGANIZER").id}`
@@ -176,6 +177,8 @@ export function registrationsToCsv(registrations, fields) {
 /* ---------- check-in (Ticket.validate + CheckIn.recordEntry) ---------- */
 
 export function normalizeCode(input) {
+  // A scanned QR is a link to the ticket check page: take the code out of it.
+  input = codeFromScan(input)
   const letters = String(input ?? "")
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, "")
