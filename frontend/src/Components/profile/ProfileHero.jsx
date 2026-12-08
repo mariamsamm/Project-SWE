@@ -15,7 +15,6 @@ function joined(date) {
 function ProfileHero({ profile, isOwner, actions }) {
   const stats = [
     ["Attended", profile.stats.attended],
-    ["Upcoming", profile.stats.upcoming],
     ["Reviews", profile.stats.reviews],
     ["Following", profile.stats.following],
   ]
