@@ -64,3 +64,12 @@ export async function getMyRegistration(id, userId) {
 export async function cancelMyRegistration(id, userId) {
   return toBooking(await api(`/api/participants/${userId}/registrations/${id}/cancel`, { method: "POST" }))
 }
+
+/**
+ * Public ticket check, opened by scanning the ticket's QR code (no login needed).
+ * Returns { ticketCode, status, valid, paid, totalAmount, holderName, eventId, eventName,
+ *           eventStart, eventEnd, venueName, items, checkedInAt, canGiveFeedback }.
+ */
+export function checkTicket(ticketCode) {
+  return api(`/api/public/tickets/${encodeURIComponent(ticketCode)}`)
+}
