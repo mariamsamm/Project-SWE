@@ -21,6 +21,7 @@ import AdminFeedbackPage from "./pages/AdminFeedbackPage"
 import MyHistoryPage from "./pages/MyHistoryPage"
 import AdminHistoryPage from "./pages/AdminHistoryPage"
 import WebsiteFeedbackPage from "./pages/WebsiteFeedbackPage"
+import TicketCheckPage from "./pages/TicketCheckPage"
 import { useEffect, useRef } from "react"
 
 function AccountDialog({ children, onClose, title }) {
@@ -89,6 +90,7 @@ function App() {
   else if (page === "admin-reviews") content = <AdminReviewsPage />
   else if (page === "admin-feedback") content = <AdminFeedbackPage />
   else if (page === "feedback") content = <FeedbackPage eventId={params.get("id")} editId={params.get("edit")} />
+  else if (page === "ticket-check") content = <TicketCheckPage code={params.get("code")} />
   else if (page === "website-feedback") content = <WebsiteFeedbackPage editId={params.get("edit")} />
   else if (page === "my-feedback") content = <MyFeedbackPage saved={params.get("saved")} />
   else if (page === "history") content = <MyHistoryPage />
