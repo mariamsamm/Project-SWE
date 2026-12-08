@@ -4,35 +4,15 @@ import EditProfilePanel from "../Components/profile/EditProfilePanel"
 import EventTiles from "../Components/profile/EventTiles"
 import ProfileHero from "../Components/profile/ProfileHero"
 import { useSession } from "../hooks/useSession"
-import { listMyRegistrations } from "../services/registrationService"
 import { getPublicProfile } from "../services/socialService"
 import { initials } from "../utils/initials"
 import { currentPathWithSearch, goTo, pageUrl } from "../utils/navigation"
 import "./AccountPages.css"
 import "./ProfilePage.css"
 
-/** Bookings that are still to come, newest event first. Only the owner sees these (they lead to ticket codes). */
-function upcomingTickets(registrations) {
-  const now = Date.now()
-  return registrations
-    .filter((r) => (r.status === "CONFIRMED" || r.status === "PENDING") && r.event?.startDate)
-    .filter((r) => new Date(r.event.startDate).getTime() > now)
-    .sort((a, b) => new Date(a.event.startDate) - new Date(b.event.startDate))
-    .map((r) => ({
-      key: r.id,
-      eventId: r.eventId,
-      eventName: r.event.title ?? r.eventName,
-      imageUrl: r.event.imageUrl,
-      category: r.event.category,
-      date: r.event.startDate,
-      label: r.status === "PENDING" ? "Waiting for approval" : undefined,
-      href: pageUrl("ticket", { id: r.id }),
-    }))
-}
-
 /**
  * A Twitter-style profile.
- *   ?page=profile         my own profile (can edit, sees upcoming tickets)
+ *   ?page=profile         my own profile (can edit)
  *   ?page=user&id=ID      someone else's profile (private ones show only the top)
  */
 function ProfilePage({ userId: requestedId }) {
@@ -42,27 +22,14 @@ function ProfilePage({ userId: requestedId }) {
   const isOwner = Boolean(viewerId) && Number(userId) === Number(viewerId)
 
   const [profile, setProfile] = useState(null)
-  const [upcoming, setUpcoming] = useState([])
   const [status, setStatus] = useState("loading")
   const [tab, setTab] = useState("attended")
   const [editing, setEditing] = useState(false)
 
-  /** Profile + (for the owner) upcoming tickets. */
-  const fetchAll = useCallback(
-    () =>
-      Promise.all([
-        getPublicProfile(userId, viewerId),
-        isOwner ? listMyRegistrations(userId).catch(() => []) : [],
-      ]),
-    [userId, viewerId, isOwner],
-  )
-
   /** Called by the edit panel after a save, so the page shows the new data. */
   const reload = useCallback(async () => {
-    const [data, registrations] = await fetchAll()
-    setProfile(data)
-    setUpcoming(upcomingTickets(registrations))
-  }, [fetchAll])
+    setProfile(await getPublicProfile(userId, viewerId))
+  }, [userId, viewerId])
 
   useEffect(() => {
     if (!userId) {
@@ -70,18 +37,17 @@ function ProfilePage({ userId: requestedId }) {
       return
     }
     let active = true
-    fetchAll()
-      .then(([data, registrations]) => {
+    getPublicProfile(userId, viewerId)
+      .then((data) => {
         if (!active) return
         setProfile(data)
-        setUpcoming(upcomingTickets(registrations))
         setStatus("ready")
       })
       .catch(() => active && setStatus("error"))
     return () => {
       active = false
     }
-  }, [userId, fetchAll])
+  }, [userId, viewerId])
 
   if (!userId) return <main className="account-page"><p role="status">Redirecting to log in…</p></main>
   if (status === "loading") return <main className="profile-page"><p role="status">Loading profile…</p></main>
@@ -95,7 +61,6 @@ function ProfilePage({ userId: requestedId }) {
 
   const tabs = [
     { id: "attended", label: "Attended", count: profile.attended.length },
-    ...(isOwner ? [{ id: "upcoming", label: "Upcoming", count: upcoming.length }] : []),
     { id: "interested", label: "Interested", count: profile.interested.length },
     { id: "badges", label: "Badges", count: profile.badges.filter((badge) => badge.earned).length },
     { id: "following", label: "Following", count: profile.following.length },
@@ -150,9 +115,6 @@ function ProfilePage({ userId: requestedId }) {
                     : "No events attended yet."
                 }
               />
-            )}
-            {tab === "upcoming" && (
-              <EventTiles items={upcoming} empty="No upcoming tickets. Find an event on the home page!" />
             )}
             {tab === "interested" && (
               <EventTiles

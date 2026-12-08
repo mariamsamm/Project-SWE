@@ -1,0 +1,69 @@
+/* Star rating at the bottom of the scanned-ticket page */
+
+.quick-rating {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 20px 22px;
+  border: 1px solid var(--eh-border);
+  border-radius: 20px;
+  background: var(--eh-card);
+}
+
+.quick-rating h2 {
+  margin: 0;
+}
+
+.quick-rating__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  width: 100%;
+}
+
+.quick-rating__row > span {
+  font-weight: 600;
+}
+
+/* Bigger stars here: this page is mostly opened on a phone */
+.quick-rating .stars__star {
+  font-size: 2.1rem;
+}
+
+.quick-rating__comment {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  color: var(--eh-muted);
+}
+
+.quick-rating__comment textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--eh-border);
+  border-radius: 12px;
+  background: var(--eh-surface);
+  color: var(--eh-text);
+  font: inherit;
+  resize: vertical;
+}
+
+.quick-rating__note {
+  margin: 0;
+  color: var(--eh-muted);
+}
+
+.quick-rating__saved {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgb(34 160 90 / 12%);
+  color: #1d7a45;
+  font-weight: 600;
+}
+
+.quick-rating.is-locked .stars {
+  opacity: 0.4;
+}
