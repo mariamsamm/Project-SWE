@@ -1,0 +1,57 @@
+.social-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid var(--eh-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--eh-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
+}
+
+.social-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--eh-accent);
+}
+
+.social-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.social-btn--interest.is-on {
+  border-color: #f5b301;
+  background: rgb(245 179 1 / 14%);
+  color: #f5b301;
+}
+
+.social-btn--follow.is-on {
+  background: var(--eh-accent);
+  border-color: var(--eh-accent);
+  color: #111;
+}
+
+.social-btn__count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgb(127 127 127 / 18%);
+  font-size: 0.8rem;
+}
+
+/* The organizer line on the event page */
+.event-organizer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 8px 0 16px;
+}
+
+.event-organizer a {
+  color: var(--eh-text);
+  font-weight: 600;
+}
