@@ -458,7 +458,7 @@ INSERT INTO events (id, organizer_id, category_id, name, about, image_path, venu
      '2026-12-10 09:00:00', '2026-12-11 17:00:00', '2026-12-07 23:59:00', 100, 'AUTOMATIC',
      'PUBLISHED', NULL, '2026-10-10 09:00:00', '2026-10-11 10:00:00'),
  (4, 2, 4, 'AI Hackathon', 'A 2-day hackathon to build AI projects in teams.',
-     '/images/workshop.jpg', 'Innovation Hub', 'Building C, ground floor',
+     '/images/hackathon.jpg', 'Innovation Hub', 'Building C, ground floor',
      '2027-01-15 09:00:00', '2027-01-16 18:00:00', '2027-01-10 23:59:00', 120, 'MANUAL',
      'PENDING_REVIEW', NULL, '2026-11-04 15:00:00', NULL),
  (5, 2, 5, 'Career Fair', 'Meet companies hiring interns and fresh graduates.',
