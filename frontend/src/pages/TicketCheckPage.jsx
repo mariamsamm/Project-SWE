@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
+import QuickRating from "../Components/QuickRating"
 import { checkTicket } from "../services/registrationService"
 import { formatEventDate, formatPrice } from "../utils/format"
-import { pageUrl } from "../utils/navigation"
 import "./AccountPages.css"
 import "./TicketCheckPage.css"
 
@@ -116,18 +116,8 @@ function TicketCheckPage({ code }) {
       </article>
 
       {ticket.valid && (
-        <section className="ticket-check__feedback" aria-label="Feedback">
-          {ticket.canGiveFeedback ? (
-            <>
-              <h2>How was it?</h2>
-              <p>You attended this event, so you can rate it and its organizer.</p>
-              <a className="btn-primary" href={pageUrl("feedback", { id: ticket.eventId })}>
-                Rate this event
-              </a>
-            </>
-          ) : (
-            <p>After this ticket is scanned at the entrance, you can come back here to rate the event.</p>
-          )}
+        <section aria-label="Rate this event">
+          <QuickRating eventId={ticket.eventId} canRate={ticket.canGiveFeedback} />
         </section>
       )}
 
