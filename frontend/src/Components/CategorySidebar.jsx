@@ -1,4 +1,4 @@
-import { useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import SlidingPill from "./SlidingPill"
 import "./CategorySidebar.css"
 
@@ -103,6 +103,25 @@ function Icon({ name }) {
   }
 }
 
+/** True while the page footer is on screen, so the floating sidebar can fade away instead of covering it. */
+function useFooterInView() {
+  const [inView, setInView] = useState(false)
+
+  useEffect(() => {
+    const footer = document.querySelector(".site-footer")
+    if (!footer || !("IntersectionObserver" in window)) return
+    // Only the floating (desktop) sidebar hides; on small screens it is a normal bar in the page.
+    const floating = window.matchMedia("(min-width: 1101px)")
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting && floating.matches), {
+      rootMargin: "0px 0px -80px 0px", // start fading just as the footer comes up
+    })
+    observer.observe(footer)
+    return () => observer.disconnect()
+  }, [])
+
+  return inView
+}
+
 /**
  * Floating glass sidebar with one button per event category.
  * categories: category names (built from the events, so it stays dynamic)
@@ -115,9 +134,16 @@ function CategorySidebar({ categories, active, onChange }) {
   const navRef = useRef(null)
   const itemRefs = useRef([])
   const selected = items.findIndex((item) => item.name === active)
+  const nearFooter = useFooterInView()
 
   return (
-    <nav className="category-sidebar" aria-label="Event categories" ref={navRef}>
+    <nav
+      className={nearFooter ? "category-sidebar is-behind" : "category-sidebar"}
+      aria-label="Event categories"
+      aria-hidden={nearFooter || undefined}
+      inert={nearFooter || undefined}
+      ref={navRef}
+    >
       {items.map((item, index) => (
         <button
           key={item.label}
