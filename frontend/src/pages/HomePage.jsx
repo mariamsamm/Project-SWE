@@ -58,7 +58,9 @@ function HomePage() {
   }, [])
 
   // Hero background slides through the event posters.
-  const slides = events.filter((event) => event.imageUrl)
+  // Pictures that failed to load are left out of the slideshow instead of showing a dark slide.
+  const [brokenImages, setBrokenImages] = useState(() => new Set())
+  const slides = events.filter((event) => event.imageUrl && !brokenImages.has(event.id))
   const featured = slides[slide % Math.max(slides.length, 1)]
 
   useEffect(() => {
@@ -145,6 +147,7 @@ function HomePage() {
               src={event.imageUrl}
               alt=""
               className={index === slide % slides.length ? "is-visible" : ""}
+              onError={() => setBrokenImages((current) => new Set(current).add(event.id))}
             />
           ))}
           <span className="home-hero__glow home-hero__glow--purple" />
