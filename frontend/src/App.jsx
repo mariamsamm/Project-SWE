@@ -1,3 +1,4 @@
+import Footer from "./Components/Footer"
 import Navbar from "./Components/Navbar"
 import HomePage from "./pages/HomePage"
 import EventDetailsPage from "./pages/EventDetailsPage"
@@ -58,6 +59,9 @@ function App() {
   const params = new URLSearchParams(window.location.search)
   const eventId = params.get("event")
   const page = params.get("page")
+  // Dashboards have their own side menu, so they get no footer.
+  const isStaffPage =
+    page?.startsWith("admin") || ["organizer", "create-event", "manage-event", "check-in", "review-event"].includes(page)
 
   let content
   if (page === "login" || page === "signup") {
@@ -117,6 +121,7 @@ function App() {
 )}
 
       {content}
+      {!isStaffPage && <Footer />}
     </>
   )
 }
