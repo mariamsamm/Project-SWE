@@ -1,46 +1,465 @@
-/* My profile */
+/* Twitter-style profile */
 
-.profile-page__head {
+.profile-page {
+  width: min(900px, calc(100% - 32px));
+  margin: 24px auto 0;
+}
+
+/* ---------- hero: banner, picture, name ---------- */
+
+.profile-hero {
+  overflow: hidden;
+  border: 1px solid var(--eh-border);
+  border-radius: 24px;
+  background: var(--eh-card);
+}
+
+.profile-hero__banner {
+  height: clamp(140px, 26vw, 230px);
+  background:
+    radial-gradient(circle at 20% 20%, rgb(255 255 255 / 18%), transparent 40%),
+    linear-gradient(120deg, var(--eh-accent), #6c5ce7 60%, #0f0f1a);
+  background-size: cover;
+  background-position: center;
+}
+
+.profile-hero__row {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 24px;
+  margin-top: -56px;
 }
 
-.profile-page__head h1 {
-  margin: 0;
-  font-size: clamp(1.6rem, 4vw, 2.2rem);
-  line-height: 1.1;
-}
-
-.profile-page__head .account-page__intro {
-  margin: 4px 0 0;
-}
-
-.profile-page__avatar {
+.profile-hero__avatar {
   display: grid;
-  flex-shrink: 0;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 112px;
+  height: 112px;
+  overflow: hidden;
+  border: 4px solid var(--eh-card);
   border-radius: 50%;
   background: var(--eh-accent);
-  color: #111; /* dark text stays readable on the bright accent */
-  font-size: 1.4rem;
+  color: #111;
+  font-size: 2.2rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
 }
 
-.profile-page input:disabled {
+.profile-hero__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-hero__actions {
+  display: flex;
+  gap: 10px;
+  padding-bottom: 8px;
+}
+
+.profile-hero__info {
+  padding: 12px 24px 22px;
+}
+
+.profile-hero__info h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+.profile-hero__lock {
+  font-size: 1rem;
+}
+
+.profile-hero__meta,
+.profile-section__note,
+.profile-hero__private-note {
+  margin: 4px 0 0;
+  color: var(--eh-muted);
+}
+
+.profile-hero__bio {
+  margin: 12px 0 0;
+  white-space: pre-line;
+}
+
+.profile-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-chips li,
+.chip {
+  padding: 4px 12px;
+  border: 1px solid var(--eh-border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.profile-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin: 16px 0 0;
+}
+
+.profile-stats div {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 6px;
+}
+
+.profile-stats dt {
+  color: var(--eh-muted);
+}
+
+.profile-stats dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* ---------- tabs ---------- */
+
+.profile-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 20px 0 12px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--eh-border);
+}
+
+.profile-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--eh-muted);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.profile-tabs__tab.is-active {
+  border-bottom-color: var(--eh-accent);
+  color: var(--eh-text);
+}
+
+.profile-tabs__count {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgb(127 127 127 / 18%);
+  font-size: 0.75rem;
+}
+
+.profile-panel {
+  min-height: 120px;
+}
+
+/* ---------- event tiles and stamps ---------- */
+
+.event-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-tile a {
+  display: grid;
+  overflow: hidden;
+  height: 100%;
+  border: 1px solid var(--eh-border);
+  border-radius: 18px;
+  background: var(--eh-card);
+  color: var(--eh-text);
+  text-decoration: none;
+  transition: transform 0.2s var(--eh-ease-spring, ease), box-shadow 0.2s;
+}
+
+.event-tile a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 18%);
+}
+
+.event-tile img,
+.event-tile__placeholder {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.event-tile__placeholder {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--eh-accent), #6c5ce7);
+  color: #111;
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.event-tile__body {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px 14px;
+}
+
+.event-tile__category,
+.event-tile__date,
+.event-tile__rate {
+  color: var(--eh-muted);
+  font-size: 0.8rem;
+}
+
+/* Attended events look like stamps: a dashed edge and a slight tilt that straightens on hover */
+.event-tiles--stamp .event-tile a {
+  border: 2px dashed var(--eh-accent);
+}
+
+.event-tiles--stamp .event-tile:nth-child(odd) a {
+  transform: rotate(-1.5deg);
+}
+
+.event-tiles--stamp .event-tile:nth-child(even) a {
+  transform: rotate(1.2deg);
+}
+
+.event-tiles--stamp .event-tile a:hover {
+  transform: rotate(0) translateY(-3px);
+}
+
+/* ---------- badges ---------- */
+
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.badge {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 18px 12px;
+  border: 1px solid var(--eh-border);
+  border-radius: 18px;
+  text-align: center;
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.badge.is-earned {
+  opacity: 1;
+  filter: none;
+  background: var(--eh-card);
+  border-color: var(--eh-accent);
+}
+
+.badge__icon {
+  font-size: 2rem;
+}
+
+.badge__how {
+  color: var(--eh-muted);
+  font-size: 0.8rem;
+}
+
+/* ---------- following ---------- */
+
+.following-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.following-list a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--eh-border);
+  border-radius: 14px;
+  color: var(--eh-text);
+  text-decoration: none;
+}
+
+.following-list a > span:last-child {
+  display: grid;
+}
+
+.following-list small {
+  color: var(--eh-muted);
+}
+
+.following-list__avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--eh-accent);
+  color: #111;
+  font-weight: 700;
+}
+
+/* ---------- edit panel ---------- */
+
+.profile-edit {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 20px 22px;
+  border: 1px solid var(--eh-border);
+  border-radius: 20px;
+  background: var(--eh-card);
+}
+
+.profile-edit__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.profile-edit__head h2 {
+  margin: 0;
+}
+
+.profile-edit input:not([type="checkbox"]),
+.profile-edit textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--eh-border);
+  border-radius: 12px;
+  background: var(--eh-surface);
+  color: var(--eh-text);
+  font: inherit;
+}
+
+.profile-edit input:disabled {
   opacity: 0.7;
+}
+
+.profile-edit label {
+  font-weight: 600;
+}
+
+.profile-edit__count {
+  justify-self: end;
+  margin: 0;
+}
+
+.profile-edit__pictures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.profile-edit__picture {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed var(--eh-border);
+  border-radius: 14px;
+}
+
+.profile-edit__picture > span {
+  font-weight: 600;
+}
+
+.profile-edit__picture-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.profile-edit__categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0;
+  padding: 0;
+  border: 0;
+}
+
+.profile-edit__categories legend {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.chip {
+  background: transparent;
+  color: var(--eh-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip.is-on {
+  border-color: var(--eh-accent);
+  background: var(--eh-accent);
+  color: #111;
+}
+
+.chip:disabled {
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
-.profile-page__saved {
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: rgb(34 160 90 / 12%);
-  color: #1d7a45;
-  font-weight: 600;
+.profile-edit__switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.profile-edit__switch input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--eh-accent);
+}
+
+.profile-edit__switch span {
+  display: grid;
+}
+
+.profile-edit__switch small {
+  color: var(--eh-muted);
+  font-weight: 400;
+}
+
+@media (max-width: 560px) {
+  .profile-hero__row {
+    padding: 0 16px;
+  }
+
+  .profile-hero__avatar {
+    width: 88px;
+    height: 88px;
+    font-size: 1.7rem;
+  }
+
+  .profile-edit__pictures {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Stars only on stamps (the word label does not fit) */
+.event-tile .stars__label {
+  display: none;
 }

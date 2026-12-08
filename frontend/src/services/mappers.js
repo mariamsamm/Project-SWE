@@ -10,6 +10,7 @@ export function toEvent(e) {
   return {
     id: e.id,
     organizerId: e.organizerId,
+    organizerName: e.organizationName || e.organizerName || "",
     title: e.name,
     categoryId: e.categoryId,
     category: e.categoryName ?? "",

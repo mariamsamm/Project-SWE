@@ -421,6 +421,47 @@ CREATE TABLE stored_images (
     PRIMARY KEY (file_name)
 );
 
+-- ---------------------------------------------------------------------
+-- user_profiles: the Twitter-style profile (bio, profile picture,
+--     banner, favourite categories, private switch). One row per user,
+--     created the first time they change something.
+-- ---------------------------------------------------------------------
+CREATE TABLE user_profiles (
+    user_id              BIGINT        NOT NULL,
+    bio                  VARCHAR(160)  NULL,
+    avatar_path          VARCHAR(255)  NULL,
+    banner_path          VARCHAR(255)  NULL,
+    favorite_categories  VARCHAR(255)  NULL,
+    is_private           BOOLEAN       NOT NULL DEFAULT FALSE,
+    PRIMARY KEY (user_id),
+    CONSTRAINT fk_profile_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+-- ---------------------------------------------------------------------
+-- event_interests: events a user marked "Interested"
+-- ---------------------------------------------------------------------
+CREATE TABLE event_interests (
+    user_id     BIGINT    NOT NULL,
+    event_id    BIGINT    NOT NULL,
+    created_at  DATETIME  NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, event_id),
+    CONSTRAINT fk_interest_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_interest_event FOREIGN KEY (event_id) REFERENCES events (id) ON DELETE CASCADE
+);
+
+-- ---------------------------------------------------------------------
+-- organizer_follows: organizers a user follows. Followers get a
+--     notification when the organizer's new event is published.
+-- ---------------------------------------------------------------------
+CREATE TABLE organizer_follows (
+    user_id       BIGINT    NOT NULL,
+    organizer_id  BIGINT    NOT NULL,
+    created_at    DATETIME  NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, organizer_id),
+    CONSTRAINT fk_follow_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_follow_organizer FOREIGN KEY (organizer_id) REFERENCES organizers (user_id) ON DELETE CASCADE
+);
+
 -- =====================================================================
 --  DEMO DATA
 -- =====================================================================

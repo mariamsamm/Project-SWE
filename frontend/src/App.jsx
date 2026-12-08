@@ -92,6 +92,7 @@ function App() {
   else if (page === "admin-feedback") content = <AdminFeedbackPage />
   else if (page === "feedback") content = <FeedbackPage eventId={params.get("id")} editId={params.get("edit")} />
   else if (page === "profile") content = <ProfilePage />
+  else if (page === "user") content = <ProfilePage key={params.get("id")} userId={params.get("id")} />
   else if (page === "ticket-check") content = <TicketCheckPage code={params.get("code")} />
   else if (page === "website-feedback") content = <WebsiteFeedbackPage editId={params.get("edit")} />
   else if (page === "my-feedback") content = <MyFeedbackPage saved={params.get("saved")} />

@@ -7,6 +7,8 @@ import { getEvents } from "../services/eventService"
 import { getArenaMap } from "../services/arenaService"
 import { getSeatMap } from "../services/seatService"
 import SafeImage from "../Components/SafeImage"
+import { FollowButton, InterestButton } from "../Components/SocialButtons"
+import { pageUrl } from "../utils/navigation"
 
 function EventDetailsPage({ eventId }) {
   const [event, setEvent] = useState(null)
@@ -70,6 +72,17 @@ function EventDetailsPage({ eventId }) {
           <div className="event-details__body">
             <span>{event.category}</span>
             <h1>{event.title}</h1>
+            <div className="event-organizer">
+              {event.organizerId && (
+                <>
+                  <span>
+                    By <a href={pageUrl("user", { id: event.organizerId })}>{event.organizerName || "the organizer"}</a>
+                  </span>
+                  <FollowButton organizerId={event.organizerId} />
+                </>
+              )}
+              <InterestButton eventId={event.id} />
+            </div>
             <p>{event.description}</p>
 
             <dl>

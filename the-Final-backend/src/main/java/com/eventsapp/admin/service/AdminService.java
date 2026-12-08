@@ -18,6 +18,7 @@ import com.eventsapp.organizer.model.Event;
 import com.eventsapp.organizer.model.EventStatus;
 import com.eventsapp.organizer.repository.EventRepository;
 import com.eventsapp.organizer.service.EventService;
+import com.eventsapp.profile.service.SocialActionsService;
 import com.eventsapp.registration.repository.RegistrationRepository;
 import com.eventsapp.user.dto.UserResponse;
 import com.eventsapp.user.model.Organizer;
@@ -44,10 +45,12 @@ public class AdminService {
     private final EventService eventService;
     private final UserService userService;
     private final NotificationService notifications;
+    private final SocialActionsService social;
 
     public AdminService(EventRepository events, EventReviewRepository reviews, UserRepository users,
                         OrganizerRepository organizers, RegistrationRepository registrations,
-                        EventService eventService, UserService userService, NotificationService notifications) {
+                        EventService eventService, UserService userService, NotificationService notifications,
+                        SocialActionsService social) {
         this.events = events;
         this.reviews = reviews;
         this.users = users;
@@ -56,6 +59,7 @@ public class AdminService {
         this.eventService = eventService;
         this.userService = userService;
         this.notifications = notifications;
+        this.social = social;
     }
 
     // ---------- viewing events ----------
@@ -99,6 +103,7 @@ public class AdminService {
         events.save(event);
         notifications.send(event.getOrganizerId(),
                 "Your event \"" + event.getName() + "\" was APPROVED and is now published." + noteText(feedback));
+        social.notifyFollowers(event.getOrganizerId(), event.getName());
         return eventService.toResponse(event);
     }
 
