@@ -1,0 +1,84 @@
+/* Page opened by scanning a ticket's QR code */
+
+.ticket-check {
+  display: grid;
+  gap: 20px;
+}
+
+.ticket-check__banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: 20px;
+  border: 1px solid transparent;
+}
+
+.ticket-check__banner h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.ticket-check__banner p {
+  margin: 4px 0 0;
+}
+
+.ticket-check__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.ticket-check__banner--good {
+  background: rgb(34 160 90 / 12%);
+  border-color: rgb(34 160 90 / 35%);
+}
+
+.ticket-check__banner--good .ticket-check__icon {
+  background: #22a05a;
+}
+
+.ticket-check__banner--wait {
+  background: rgb(230 160 20 / 12%);
+  border-color: rgb(230 160 20 / 35%);
+}
+
+.ticket-check__banner--wait .ticket-check__icon {
+  background: #e6a014;
+}
+
+.ticket-check__banner--bad {
+  background: rgb(200 50 50 / 10%);
+  border-color: rgb(200 50 50 / 35%);
+}
+
+.ticket-check__banner--bad .ticket-check__icon {
+  background: #c83232;
+}
+
+.ticket-check__feedback {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 20px 22px;
+  border: 1px solid var(--eh-border);
+  border-radius: 20px;
+  background: var(--eh-card);
+}
+
+.ticket-check__feedback h2,
+.ticket-check__feedback p {
+  margin: 0;
+}
+
+.ticket-check__note {
+  color: var(--eh-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}

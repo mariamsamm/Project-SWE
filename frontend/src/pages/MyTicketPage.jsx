@@ -6,6 +6,7 @@ import { canRateEvent } from "../services/feedbackService"
 import { getMyRegistration } from "../services/registrationService"
 import { formatEventDate, formatPrice } from "../utils/format"
 import { currentPathWithSearch, goTo, pageUrl } from "../utils/navigation"
+import { ticketCheckUrl } from "../utils/ticketLink"
 import "./AccountPages.css"
 
 function MyTicketPage({ registrationId }) {
@@ -88,7 +89,7 @@ function MyTicketPage({ registrationId }) {
 
         {hasTicket ? (
           <div className="ticket-card__code">
-            <QRCode value={registration.ticketCode} label={`QR code for ticket ${registration.ticketCode}`} />
+            <QRCode value={ticketCheckUrl(registration.ticketCode)} label={`QR code for ticket ${registration.ticketCode}`} />
             <p className="ticket-code">{registration.ticketCode}</p>
             <p className="ticket-card__admits">
               Admits {registration.quantity} {registration.quantity === 1 ? "person" : "people"}. Show this at the entrance.
