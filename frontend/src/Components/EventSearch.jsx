@@ -1,5 +1,6 @@
 import { useState } from "react"
 import "./EventSearch.css"
+import SafeImage from "./SafeImage"
 
 /**
  * Big glossy search bar (home page hero).
@@ -66,7 +67,7 @@ function EventSearch({ events = [], status = "ready" }) {
               {results.map((event) => (
                 <li key={event.id}>
                   <a href={`/?event=${encodeURIComponent(event.id)}`}>
-                    {event.imageUrl && <img src={event.imageUrl} alt="" />}
+                    <SafeImage src={event.imageUrl} />
                     <span>
                       <strong>{event.title}</strong>
                       <small>{event.location}</small>

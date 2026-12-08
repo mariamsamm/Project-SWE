@@ -407,6 +407,20 @@ CREATE TABLE feedback (
     CONSTRAINT chk_feedback_not_empty CHECK (event_rating IS NOT NULL OR website_rating IS NOT NULL)
 );
 
+-- ---------------------------------------------------------------------
+-- stored_images: pictures uploaded on the website (event and venue
+--     pictures). They are kept in the database because the server's
+--     disk is wiped on every redeploy (Railway). file_name is what
+--     events.image_path points to: /uploads/<file_name>
+-- ---------------------------------------------------------------------
+CREATE TABLE stored_images (
+    file_name     VARCHAR(64)   NOT NULL,
+    content_type  VARCHAR(40)   NOT NULL,
+    data          LONGBLOB      NOT NULL,
+    created_at    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (file_name)
+);
+
 -- =====================================================================
 --  DEMO DATA
 -- =====================================================================

@@ -37,6 +37,7 @@ import { formatEventDate, formatPrice, formatShortDate } from "../utils/format"
 import { pageUrl } from "../utils/navigation"
 import "./OrganizerPages.css"
 import "./StaffPages.css"
+import SafeImage from "../Components/SafeImage"
 
 const TABS = [
   { id: "registrations", label: "Registrations" },
@@ -101,11 +102,10 @@ function EventOverview({ event, status, publicUrl, onSubmit, onCancel, onCopy })
   return (
     <section className="organizer-panel staff-overview" aria-label="Event details">
       <div className="staff-overview__poster">
-        {event.imageUrl ? (
-          <img src={event.imageUrl} alt="" />
-        ) : (
-          <span aria-hidden="true">{initials(event.title || "Event")}</span>
-        )}
+        <SafeImage
+          src={event.imageUrl}
+          fallback={<span aria-hidden="true">{initials(event.title || "Event")}</span>}
+        />
       </div>
 
       <div className="staff-overview__body">
