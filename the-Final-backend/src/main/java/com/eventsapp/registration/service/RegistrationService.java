@@ -12,6 +12,7 @@ import com.eventsapp.organizer.repository.EventRepository;
 import com.eventsapp.registration.dto.EventStatsResponse;
 import com.eventsapp.registration.dto.RegistrationItemResponse;
 import com.eventsapp.registration.dto.RegistrationResponse;
+import com.eventsapp.registration.dto.TicketCheckResponse;
 import com.eventsapp.registration.dto.TicketSelection;
 import com.eventsapp.registration.model.Registration;
 import com.eventsapp.registration.model.RegistrationItem;
@@ -221,6 +222,34 @@ public class RegistrationService {
         reg.checkIn(organizerId);
         registrations.save(reg);
         return toResponse(reg);
+    }
+
+    /**
+     * Public check of a ticket, for the page opened by scanning its QR code.
+     * Shows whether it is valid and paid, what it is for, and whether the holder can now rate the event.
+     */
+    @Transactional(readOnly = true)
+    public TicketCheckResponse checkTicket(String ticketCode) {
+        Registration reg = registrations.findByTicketCode(ticketCode.trim().toUpperCase())
+                .orElseThrow(() -> new ResourceNotFoundException("No ticket has this code."));
+        RegistrationResponse full = toResponse(reg);
+        Event event = events.findById(reg.getEventId()).orElse(null);
+
+        boolean valid = reg.getStatus() == RegistrationStatus.CONFIRMED;
+        boolean paid = valid && reg.getTotalAmount().signum() > 0;
+        return new TicketCheckResponse(reg.getTicketCode(), reg.getStatus(), valid, paid, reg.getTotalAmount(),
+                shortName(full.participantName()), reg.getEventId(), full.eventName(),
+                event == null ? null : event.getStartDateTime(),
+                event == null ? null : event.getEndDateTime(),
+                event == null || event.getVenue() == null ? null : event.getVenue().getName(),
+                full.items(), reg.getCheckedInAt(), valid && reg.getCheckedInAt() != null);
+    }
+
+    /** "Mariam Samir Zeinhom" -> "Mariam Z." so a scanned ticket does not show the full name. */
+    private static String shortName(String fullName) {
+        if (fullName == null || fullName.isBlank()) return "Ticket holder";
+        String[] parts = fullName.trim().split("\\s+");
+        return parts.length == 1 ? parts[0] : parts[0] + " " + parts[parts.length - 1].charAt(0) + ".";
     }
 
     /** The organizer dashboard numbers (same as the event_stats view of the database). */
