@@ -1,4 +1,5 @@
 import "./EventGridCard.css"
+import SafeImage from "./SafeImage"
 
 /** Lowest ticket price, or null when the event has no ticket types. */
 function lowestPrice(event) {
@@ -32,13 +33,15 @@ function EventGridCard({ event }) {
       aria-label={`View tickets for ${event.title}`}
     >
       <span className="grid-card__media">
-        {event.imageUrl ? (
-          <img src={event.imageUrl} alt="" loading="lazy" />
-        ) : (
-          <span className="grid-card__placeholder" aria-hidden="true">
-            {event.title.slice(0, 2).toUpperCase()}
-          </span>
-        )}
+        <SafeImage
+          src={event.imageUrl}
+          loading="lazy"
+          fallback={
+            <span className="grid-card__placeholder" aria-hidden="true">
+              {event.title.slice(0, 2).toUpperCase()}
+            </span>
+          }
+        />
         {soldOut && <span className="grid-card__tag grid-card__tag--hot">Sold out</span>}
         {almostGone && <span className="grid-card__tag grid-card__tag--hot">{seatsLeft} left</span>}
       </span>
