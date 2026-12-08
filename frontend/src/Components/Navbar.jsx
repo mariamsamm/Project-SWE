@@ -112,16 +112,26 @@ function Navbar() {
         <div className="site-nav__actions">
           <ThemeToggle />
           {session ? (
-            <button
-              type="button"
-              className="site-nav__button"
-              onClick={() => {
-                logout()
-                window.location.assign("/")
-              }}
-            >
-              Log out
-            </button>
+            <>
+              <a
+                className="site-nav__link"
+                href={pageUrl("profile")}
+                aria-current={page === "profile" ? "page" : undefined}
+                title="My profile"
+              >
+                {session.name?.split(" ")[0] || "Profile"}
+              </a>
+              <button
+                type="button"
+                className="site-nav__button"
+                onClick={() => {
+                  logout()
+                  window.location.assign("/")
+                }}
+              >
+                Log out
+              </button>
+            </>
           ) : (
             <>
               <a className="site-nav__link" href={pageUrl("signup")}>
