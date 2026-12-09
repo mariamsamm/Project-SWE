@@ -104,3 +104,25 @@ GET http://localhost:8080/api/feedback/stats
 
 ### The same numbers for event 2 only
 GET http://localhost:8080/api/feedback/stats?eventId=2
+
+### ---------- attended events (My feedback page) ----------
+
+### Past events participant 3 has a confirmed ticket for, with the rating if given
+GET http://localhost:8080/api/users/3/feedback/attended
+
+### Rate one of them (first time creates the feedback, later times update it)
+PUT http://localhost:8080/api/users/3/feedback/attended/2
+Content-Type: application/json
+
+{
+  "rating": 5,
+  "comment": "Great sound and the seats were comfortable."
+}
+
+### 400: rating is missing
+PUT http://localhost:8080/api/users/3/feedback/attended/2
+Content-Type: application/json
+
+{
+  "comment": "No stars"
+}
