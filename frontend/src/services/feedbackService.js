@@ -1,4 +1,4 @@
-import { api } from "./api"
+import { api, imageUrl } from "./api"
 
 // Two kinds of feedback (see the-Final-backend/FEEDBACK.md):
 //   event feedback    rate the event and its organizer, from a ticket that was checked in
@@ -11,6 +11,8 @@ import { api } from "./api"
 //   GET    /api/feedback/events/{eventId}           feedback for one event
 //   GET    /api/feedback/website                    general website feedback
 //   GET    /api/feedback/stats[?eventId=]           averages and counts
+//   GET    /api/users/{id}/feedback/attended            past events with a confirmed ticket (+ my rating)
+//   PUT    /api/users/{id}/feedback/attended/{eventId}  rate one of them: { rating, comment }
 
 export const EVENT_FIELDS = ["eventRating", "organizerRating", "eventComment", "organizerComment"]
 export const WEBSITE_FIELDS = ["websiteRating", "bookingEaseRating", "navigationRating", "websiteComment"]
@@ -62,4 +64,19 @@ export function listWebsiteFeedback() {
 /** Leave eventId empty for the whole website. */
 export function getFeedbackStats(eventId) {
   return api(`/api/feedback/stats${eventId ? `?eventId=${encodeURIComponent(eventId)}` : ""}`)
+}
+
+/** Events I went to (confirmed ticket, the date has passed), newest first, with my rating if I gave one. */
+export async function listAttendedEvents(userId) {
+  const items = await api(`/api/users/${userId}/feedback/attended`)
+  return items.map((item) => ({ ...item, imageUrl: item.imagePath ? imageUrl(item.imagePath) : null }))
+}
+
+/** Rate an attended event: 1-5 stars and an optional written feedback. Saving again updates it. */
+export async function rateAttendedEvent(userId, eventId, { rating, comment }) {
+  const item = await api(`/api/users/${userId}/feedback/attended/${eventId}`, {
+    method: "PUT",
+    body: { rating, comment: comment?.trim() || null },
+  })
+  return { ...item, imageUrl: item.imagePath ? imageUrl(item.imagePath) : null }
 }
