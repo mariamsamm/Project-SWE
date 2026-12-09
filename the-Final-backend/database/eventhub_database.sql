@@ -10,6 +10,7 @@
 --    mariam@eventhub.demo       / Demo1234!      -> participant
 --    khaled@eventhub.demo       / Demo1234!      -> participant
 --    abdelrahman@eventhub.demo  / Demo1234!      -> participant
+--    shahd@eventhub.demo        / Demo1234!      -> usher
 -- =====================================================================
 
 DROP DATABASE IF EXISTS eventhub;
@@ -474,6 +475,26 @@ CREATE TABLE organizer_follows (
     CONSTRAINT fk_follow_organizer FOREIGN KEY (organizer_id) REFERENCES organizers (user_id) ON DELETE CASCADE
 );
 
+-- ---------------------------------------------------------------------
+-- 18. event_ushers: which usher works at which event. An usher can only
+--     scan tickets (check-in) of the events assigned here. Many ushers
+--     can work at the same event. The organizer of the event assigns them.
+--     registrations.checked_in_by keeps who scanned each ticket.
+-- ---------------------------------------------------------------------
+CREATE TABLE event_ushers (
+    id           BIGINT    NOT NULL AUTO_INCREMENT,
+    event_id     BIGINT    NOT NULL,
+    usher_id     BIGINT    NOT NULL,
+    assigned_by  BIGINT,
+    assigned_at  DATETIME  NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_event_ushers (event_id, usher_id),
+    KEY idx_event_ushers_usher (usher_id),
+    CONSTRAINT fk_event_ushers_event       FOREIGN KEY (event_id)    REFERENCES events (id) ON DELETE CASCADE,
+    CONSTRAINT fk_event_ushers_usher       FOREIGN KEY (usher_id)    REFERENCES users (id)  ON DELETE CASCADE,
+    CONSTRAINT fk_event_ushers_assigned_by FOREIGN KEY (assigned_by) REFERENCES users (id)  ON DELETE SET NULL
+);
+
 -- =====================================================================
 --  DEMO DATA
 -- =====================================================================
@@ -483,7 +504,9 @@ INSERT INTO users (id, full_name, email, password_hash, role, phone, date_of_bir
  (2, 'Mariam Samir',   'samir@eventhub.demo', '$2a$10$5Hmr1w3BOD3e83JrO/L.l.bVxvfCGd4dMRo2dw3XT.HbMDgEemcXe', 'ORGANIZER',   '01000000002', '1995-07-21'),
  (3, 'Mariam Mohamed', 'mariam@eventhub.demo',      '$2a$10$vIZgXs90ruH7imxCluMcQu7E7KoSAIMgKRbS72IEOMricABzU.XHy', 'PARTICIPANT', '01000000003', '2000-05-14'),
  (4, 'Ahmed Khaled',     'khaled@eventhub.demo',   '$2a$10$vIZgXs90ruH7imxCluMcQu7E7KoSAIMgKRbS72IEOMricABzU.XHy', 'PARTICIPANT', NULL,          '2001-11-02'),
- (5, 'Abdelrahman',        'abdelrahman@eventhub.demo',      '$2a$10$vIZgXs90ruH7imxCluMcQu7E7KoSAIMgKRbS72IEOMricABzU.XHy', 'PARTICIPANT', NULL,          '2002-01-28');
+ (5, 'Abdelrahman',        'abdelrahman@eventhub.demo',      '$2a$10$vIZgXs90ruH7imxCluMcQu7E7KoSAIMgKRbS72IEOMricABzU.XHy', 'PARTICIPANT', NULL,          '2002-01-28'),
+ (6, 'shahd',        'shahd@eventhub.demo',             '$2a$10$vIZgXs90ruH7imxCluMcQu7E7KoSAIMgKRbS72IEOMricABzU.XHy', 'USHER',       '01000000006', NULL),
+ (7, 'Nour ',          'nour@eventhub.demo',             '$2a$10$vIZgXs90ruH7imxCluMcQu7E7KoSAIMgKRbS72IEOMricABzU.XHy', 'USHER',       '01000000007', NULL);
 
 INSERT INTO admins (user_id, job_title) VALUES
  (1, 'Student Activities Administrator');
@@ -552,7 +575,8 @@ INSERT INTO registrations (id, event_id, user_id, status, ticket_code, total_amo
  (3, 1, 5, 'REJECTED',  'EH-C0FF-EE01', 300.00, 2, '2026-11-02 09:30:00', NULL, NULL),
  (4, 2, 3, 'CONFIRMED', 'EH-1A2B-3C4D',  75.00, NULL, NULL, '2026-12-05 09:50:00', 2),
  (5, 2, 4, 'CONFIRMED', 'EH-5E6F-7A8B', 240.00, NULL, NULL, NULL, NULL),
- (6, 3, 5, 'CONFIRMED', 'EH-9C8D-7E6F', 160.00, NULL, NULL, NULL, NULL);
+ (6, 3, 5, 'CONFIRMED', 'EH-9C8D-7E6F', 160.00, NULL, NULL, NULL, NULL),
+ (7, 2, 5, 'CANCELLED', 'EH-DEAD-0007', 75.00, NULL, NULL, NULL, NULL);
 
 INSERT INTO registration_items (registration_id, ticket_category_id, quantity, unit_price) VALUES
  (1, 1, 1, 150.00), (1, 2, 1, 300.00),
@@ -560,7 +584,14 @@ INSERT INTO registration_items (registration_id, ticket_category_id, quantity, u
  (3, 2, 1, 300.00),
  (4, 3, 1,  75.00),
  (5, 4, 2, 120.00),
- (6, 5, 2,  80.00);
+ (6, 5, 2,  80.00),
+ (7, 3, 1,  75.00);
+
+-- shahd works at events 1 and 2, Nour at event 2 (two ushers on the same event).
+INSERT INTO event_ushers (event_id, usher_id, assigned_by) VALUES
+ (1, 6, 2),
+ (2, 6, 2),
+ (2, 7, 2);
 
 INSERT INTO notifications (user_id, message, is_read) VALUES
  (2, 'Your event "Christmas Celebration" was APPROVED and is now published.', TRUE),
