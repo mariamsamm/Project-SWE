@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react"
+import HistoryList from "../Components/HistoryList"
 import BadgeGrid from "../Components/profile/BadgeGrid"
 import EditProfilePanel from "../Components/profile/EditProfilePanel"
 import EventTiles from "../Components/profile/EventTiles"
 import ProfileHero from "../Components/profile/ProfileHero"
 import { useSession } from "../hooks/useSession"
+import { getMyHistory } from "../services/historyService"
 import { getPublicProfile } from "../services/socialService"
 import { initials } from "../utils/initials"
 import { currentPathWithSearch, goTo, pageUrl } from "../utils/navigation"
@@ -25,6 +27,7 @@ function ProfilePage({ userId: requestedId }) {
   const [status, setStatus] = useState("loading")
   const [tab, setTab] = useState("attended")
   const [editing, setEditing] = useState(false)
+  const loadHistory = useCallback((params) => getMyHistory(viewerId, params), [viewerId])
 
   /** Called by the edit panel after a save, so the page shows the new data. */
   const reload = useCallback(async () => {
@@ -65,6 +68,8 @@ function ProfilePage({ userId: requestedId }) {
     { id: "badges", label: "Badges", count: profile.badges.filter((badge) => badge.earned).length },
     { id: "following", label: "Following", count: profile.following.length },
   ]
+  // Activity is private: only the owner sees their own history.
+  if (isOwner) tabs.push({ id: "activity", label: "Activity" })
 
   return (
     <main className="profile-page">
@@ -99,7 +104,7 @@ function ProfilePage({ userId: requestedId }) {
                 onClick={() => setTab(item.id)}
               >
                 {item.label}
-                <span className="profile-tabs__count">{item.count}</span>
+                {item.count != null && <span className="profile-tabs__count">{item.count}</span>}
               </button>
             ))}
           </div>
@@ -123,6 +128,7 @@ function ProfilePage({ userId: requestedId }) {
               />
             )}
             {tab === "badges" && <BadgeGrid badges={profile.badges} />}
+            {tab === "activity" && isOwner && <HistoryList load={loadHistory} />}
             {tab === "following" &&
               (profile.following.length === 0 ? (
                 <p className="profile-section__note">
