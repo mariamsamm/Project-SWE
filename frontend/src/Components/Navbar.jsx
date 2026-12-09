@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import { logout } from "../services/authService"
 import { useSession } from "../hooks/useSession"
 import { currentPathWithSearch, pageUrl } from "../utils/navigation"
@@ -51,84 +51,6 @@ function getTabs(session, page) {
   }
 
   return tabs
-}
-
-/**
- * The name button on the right. Clicking it opens the profile menu
- * (Activity + Log out), so those links don't crowd the main tabs.
- */
-function ProfileMenu({ session, page }) {
-  const [open, setOpen] = useState(false)
-  const boxRef = useRef(null)
-
-  // Close the menu when clicking outside it or pressing Escape.
-  useEffect(() => {
-    if (!open) return
-    function onClick(event) {
-      if (!boxRef.current?.contains(event.target)) setOpen(false)
-    }
-    function onKey(event) {
-      if (event.key === "Escape") setOpen(false)
-    }
-    document.addEventListener("mousedown", onClick)
-    document.addEventListener("keydown", onKey)
-    return () => {
-      document.removeEventListener("mousedown", onClick)
-      document.removeEventListener("keydown", onKey)
-    }
-  }, [open])
-
-  const name = session.name || "Profile"
-  const isParticipant = session.role !== "ORGANIZER" && session.role !== "ADMIN"
-
-  return (
-    <div className="profile-menu" ref={boxRef}>
-      <button
-        type="button"
-        className={open ? "profile-menu__trigger is-open" : "profile-menu__trigger"}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        <span className="profile-menu__avatar" aria-hidden="true">
-          {name.trim().charAt(0).toUpperCase()}
-        </span>
-        <span className="profile-menu__name">{name.split(" ")[0]}</span>
-        <svg className="profile-menu__chevron" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </button>
-
-      {open && (
-        <div className="profile-menu__list" role="menu">
-          <p className="profile-menu__who">
-            <strong>{name}</strong>
-            {session.email && <span>{session.email}</span>}
-          </p>
-          {isParticipant && (
-            <a
-              role="menuitem"
-              className={page === "history" ? "profile-menu__item is-active" : "profile-menu__item"}
-              href={pageUrl("history")}
-            >
-              Activity
-            </a>
-          )}
-          <button
-            type="button"
-            role="menuitem"
-            className="profile-menu__item profile-menu__item--logout"
-            onClick={() => {
-              logout()
-              window.location.assign("/")
-            }}
-          >
-            Log out
-          </button>
-        </div>
-      )}
-    </div>
-  )
 }
 
 function Navbar() {
@@ -185,7 +107,26 @@ function Navbar() {
         <div className="site-nav__actions">
           <ThemeToggle />
           {session ? (
-            <ProfileMenu session={session} page={page} />
+            <>
+              <a
+                className="site-nav__link"
+                href={pageUrl("profile")}
+                aria-current={page === "profile" ? "page" : undefined}
+                title="My profile"
+              >
+                {session.name?.split(" ")[0] || "Profile"}
+              </a>
+              <button
+                type="button"
+                className="site-nav__button"
+                onClick={() => {
+                  logout()
+                  window.location.assign("/")
+                }}
+              >
+                Log out
+              </button>
+            </>
           ) : (
             <>
               <a className="site-nav__link" href={pageUrl("signup")}>
