@@ -1,18 +1,25 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
+import AttendedEventRating from "../Components/AttendedEventRating"
 import ConfirmationModal from "../Components/ConfirmationModal"
 import FeedbackCard from "../Components/FeedbackCard"
 import { useSession } from "../hooks/useSession"
-import { deleteFeedback, listMyFeedback } from "../services/feedbackService"
+import { deleteFeedback, listAttendedEvents, listMyFeedback } from "../services/feedbackService"
 import { currentPathWithSearch, goTo, pageUrl } from "../utils/navigation"
 import "./AccountPages.css"
 import "./FeedbackPage.css"
 
 const SAVED_NOTES = { sent: "Thanks! Your feedback was sent.", updated: "Your feedback was updated." }
 
-/** ?page=my-feedback — everything I rated, with edit and delete. */
+/**
+ * ?page=my-feedback
+ *   1. "Rate the events you went to": every past event I had a confirmed ticket for,
+ *      with stars and a text box (no QR scan needed).
+ *   2. Everything I rated, with edit and delete.
+ */
 function MyFeedbackPage({ saved }) {
   const session = useSession()
   const [list, setList] = useState([])
+  const [attended, setAttended] = useState([])
   const [status, setStatus] = useState("loading")
   const [toDelete, setToDelete] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -24,10 +31,11 @@ function MyFeedbackPage({ saved }) {
       return
     }
     let active = true
-    listMyFeedback(session.id)
-      .then((items) => {
+    Promise.all([listMyFeedback(session.id), listAttendedEvents(session.id)])
+      .then(([items, events]) => {
         if (!active) return
         setList(items)
+        setAttended(events)
         setStatus("ready")
       })
       .catch(() => active && setStatus("error"))
@@ -36,12 +44,29 @@ function MyFeedbackPage({ saved }) {
     }
   }, [session])
 
+  /** After rating an event: update its card and refresh the list below. */
+  const handleRated = useCallback(
+    (saved) => {
+      setAttended((items) => items.map((item) => (item.eventId === saved.eventId ? saved : item)))
+      listMyFeedback(session.id)
+        .then(setList)
+        .catch(() => {})
+    },
+    [session],
+  )
+
   async function confirmDelete() {
     setBusy(true)
     setError("")
     try {
       await deleteFeedback(session.id, toDelete.feedbackId)
       setList((items) => items.filter((item) => item.feedbackId !== toDelete.feedbackId))
+      // the event goes back to "not rated yet"
+      setAttended((items) =>
+        items.map((item) =>
+          item.feedbackId === toDelete.feedbackId ? { ...item, feedbackId: null, rating: null, comment: null } : item,
+        ),
+      )
       setToDelete(null)
     } catch (err) {
       setError(err.message)
@@ -62,11 +87,33 @@ function MyFeedbackPage({ saved }) {
       {status === "loading" && <p role="status">Loading your feedback…</p>}
       {status === "error" && <p role="alert">We couldn&apos;t load your feedback. Please refresh.</p>}
 
-      {status === "ready" && list.length === 0 && (
-        <div className="empty-state">
-          <p>You haven&apos;t sent any feedback yet. You can rate an event from its ticket after you attend it.</p>
-          <a className="btn-primary" href={pageUrl("registrations")}>Go to My tickets</a>
-        </div>
+      {status === "ready" && (
+        <>
+          <h2 className="my-feedback__heading">Rate the events you went to</h2>
+          <p className="my-feedback__note">Events show up here automatically once their date has passed.</p>
+          {attended.length === 0 ? (
+            <div className="empty-state">
+              <p>No past events yet. After an event you booked has ended, you can rate it here.</p>
+              <a className="btn-primary" href="/">Explore events</a>
+            </div>
+          ) : (
+            <ul className="attended-list">
+              {attended.map((item) => (
+                <AttendedEventRating
+                  key={`${item.eventId}-${item.feedbackId ?? "new"}`}
+                  userId={session.id}
+                  item={item}
+                  onSaved={handleRated}
+                />
+              ))}
+            </ul>
+          )}
+
+          <h2 className="my-feedback__heading">All my feedback</h2>
+          {list.length === 0 && (
+            <p className="my-feedback__note">You haven&apos;t sent any feedback yet.</p>
+          )}
+        </>
       )}
 
       {status === "ready" && list.length > 0 && (
