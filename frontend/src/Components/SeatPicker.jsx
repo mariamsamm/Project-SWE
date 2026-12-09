@@ -340,7 +340,7 @@ function SeatPicker({ event, initialMap }) {
                         free
                           ? { fill: zoneColor(map, seat.zoneId) }
                           : mineSeat
-                            ? { stroke: zoneColor(map, seat.zoneId) }
+                            ? { fill: zoneColor(map, seat.zoneId) }
                             : undefined
                       }
                       role="button"
