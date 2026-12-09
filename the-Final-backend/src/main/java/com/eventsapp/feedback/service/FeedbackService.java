@@ -23,6 +23,7 @@ import com.eventsapp.user.service.UserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -205,14 +206,18 @@ public class FeedbackService {
         }
     }
 
-    /** Only people who really went to the event can rate it: their ticket was checked in at the entrance. */
+    /**
+     * Only people who went to the event can rate it: a confirmed ticket that was checked in,
+     * or a confirmed ticket for an event whose date has passed (same rule as AttendedEventsService).
+     */
     private void checkCanRateEvent(Long userId, Event event) {
+        boolean ended = AttendedEventsService.hasEnded(event, LocalDateTime.now());
         boolean attended = registrations.findByUserIdOrderByIdDesc(userId).stream()
                 .anyMatch(r -> event.getId().equals(r.getEventId())
                         && r.getStatus() == RegistrationStatus.CONFIRMED
-                        && r.getCheckedInAt() != null);
+                        && (r.getCheckedInAt() != null || ended));
         if (!attended) {
-            throw new ForbiddenException("You can rate this event after your ticket is checked in at the event.");
+            throw new ForbiddenException("You can rate this event after it has ended.");
         }
     }
 
