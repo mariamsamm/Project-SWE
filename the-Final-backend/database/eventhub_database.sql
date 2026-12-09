@@ -336,6 +336,18 @@ CREATE TABLE seats (
     CONSTRAINT fk_seats_registration FOREIGN KEY (registration_id)    REFERENCES registrations (id)     ON DELETE SET NULL,
     CONSTRAINT chk_seats_status CHECK (status IN ('AVAILABLE', 'HELD', 'BOOKED'))
 );
+-- ---------------------------------------------------------------------
+-- 15b. arena_layouts: the standing arena an organizer drew for an event
+--      (arena size, stage size and one area per ticket type), as JSON.
+--      Standing tickets have no seats. Matches arena/ArenaMap.java.
+-- ---------------------------------------------------------------------
+CREATE TABLE arena_layouts (
+    event_id     BIGINT   NOT NULL,
+    layout_json  TEXT     NOT NULL,
+    updated_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (event_id),
+    CONSTRAINT fk_arena_layouts_event FOREIGN KEY (event_id) REFERENCES events (id) ON DELETE CASCADE
+);
 
 -- ---------------------------------------------------------------------
 -- 16. user_history: one row for every action a user does on the website
