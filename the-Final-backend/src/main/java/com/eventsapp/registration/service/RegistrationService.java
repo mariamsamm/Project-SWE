@@ -219,9 +219,19 @@ public class RegistrationService {
         if (!reg.getEventId().equals(eventId)) {
             throw new ConflictException("This ticket is for another event.");
         }
-        reg.checkIn(organizerId);
-        registrations.save(reg);
-        return toResponse(reg);
+        if (reg.getStatus() != RegistrationStatus.CONFIRMED) {
+            throw new ConflictException("This ticket is not confirmed (status: " + reg.getStatus() + ").");
+        }
+        if (reg.getCheckedInAt() != null) {
+            throw new ConflictException("This ticket was already used at " + reg.getCheckedInAt() + ".");
+        }
+        // one UPDATE ... WHERE checked_in_at IS NULL: safe when an usher scans the same ticket at the same time
+        int changed = registrations.markCheckedIn(reg.getId(), organizerId, LocalDateTime.now(),
+                RegistrationStatus.CONFIRMED);
+        if (changed == 0) {
+            throw new ConflictException("This ticket was just checked in by someone else.");
+        }
+        return toResponse(registrations.findById(reg.getId()).orElseThrow());
     }
 
     /**
