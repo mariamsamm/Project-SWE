@@ -202,3 +202,134 @@
     transform: none;
   }
 }
+
+/* Profile menu (name button + dropdown with Activity / Log out) */
+
+.profile-menu {
+  position: relative;
+}
+
+.profile-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px 0 6px;
+  border: 1px solid rgb(var(--eh-ink) / 10%);
+  border-radius: 999px;
+  background: rgb(var(--eh-ink) / 6%);
+  color: var(--eh-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.profile-menu__trigger:hover,
+.profile-menu__trigger.is-open {
+  background: rgb(var(--eh-ink) / 12%);
+}
+
+.profile-menu__avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--eh-accent);
+  color: #0b0a12;
+  font-weight: 800;
+}
+
+.profile-menu__chevron {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s ease;
+}
+
+.profile-menu__trigger.is-open .profile-menu__chevron {
+  transform: rotate(180deg);
+}
+
+.profile-menu__list {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 220px;
+  padding: 8px;
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 18px;
+  background: var(--eh-dialog);
+  box-shadow: var(--eh-glass-shadow);
+  animation: profile-menu-in 0.18s var(--eh-ease-out) both;
+}
+
+.profile-menu__who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 6px;
+  padding: 8px 12px 12px;
+  border-bottom: 1px solid rgb(var(--eh-ink) / 10%);
+}
+
+.profile-menu__who span {
+  color: var(--eh-faint);
+  font-size: 0.85rem;
+}
+
+.profile-menu__item {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--eh-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.profile-menu__item:hover,
+.profile-menu__item.is-active {
+  background: rgb(var(--eh-ink) / 8%);
+}
+
+.profile-menu__item--logout {
+  color: var(--eh-bad-ink);
+}
+
+@keyframes profile-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (max-width: 760px) {
+  .profile-menu__name {
+    display: none;
+  }
+
+  .profile-menu__trigger {
+    min-height: 42px;
+    padding-right: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-menu__list {
+    animation: none;
+  }
+}
