@@ -4,7 +4,7 @@ package com.eventsapp.user.model;
 public enum Role {
     PARTICIPANT,
     ORGANIZER,
-    ADMIN
+    ADMIN,
     /** Scans ticket QR codes at the door of the events assigned to them (ushers dashboard). */
     USHER
 }
