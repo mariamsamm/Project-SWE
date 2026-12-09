@@ -1,0 +1,117 @@
+### =====================================================================
+### Ushers dashboard. Run database/eventhub_database.sql first (it resets the data).
+### Ushers (password Demo1234!):  id 6 shahd@eventhub.demo -> events 1 and 2
+###                               id 7 nour@eventhub.demo -> event 2
+### Tickets of event 2: EH-5E6F-7A8B valid (2 people), EH-1A2B-3C4D already used,
+###                     EH-DEAD-0007 cancelled.  EH-9C8D-7E6F belongs to event 3.
+### Tickets of event 1: EH-3F2A-91C0 valid, EH-7B10-44DE pending, EH-C0FF-EE01 rejected.
+### =====================================================================
+
+### Usher logs in like everybody else -> "role": "USHER"
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{ "email": "shahd@eventhub.demo", "password": "Demo1234!" }
+
+### ---------- dashboard ----------
+
+### My events
+GET http://localhost:8080/api/ushers/6/events
+
+### My numbers for every event
+GET http://localhost:8080/api/ushers/6/stats
+
+### ---------- scan (event 2) ----------
+
+### A. VALID (200): checks the ticket in
+POST http://localhost:8080/api/ushers/6/events/2/scan
+Content-Type: application/json
+
+{ "qrData": "EH-5E6F-7A8B" }
+
+### B. ALREADY_USED (409): run the same scan again, or as the second usher
+POST http://localhost:8080/api/ushers/7/events/2/scan
+Content-Type: application/json
+
+{ "qrData": "EH-5E6F-7A8B" }
+
+### C. INVALID (404): no ticket with this code
+POST http://localhost:8080/api/ushers/6/events/2/scan
+Content-Type: application/json
+
+{ "qrData": "EH-0000-0000" }
+
+### C. INVALID (404): not an EventHub QR code at all
+POST http://localhost:8080/api/ushers/6/events/2/scan
+Content-Type: application/json
+
+{ "qrData": "https://example.com/hello" }
+
+### D. CANCELLED (410)
+POST http://localhost:8080/api/ushers/6/events/2/scan
+Content-Type: application/json
+
+{ "qrData": "EH-DEAD-0007" }
+
+### E. WRONG_EVENT (409): this ticket is for event 3
+POST http://localhost:8080/api/ushers/6/events/2/scan
+Content-Type: application/json
+
+{ "qrData": "EH-9C8D-7E6F" }
+
+### NOT_CONFIRMED (409): pending booking of event 1
+POST http://localhost:8080/api/ushers/6/events/1/scan
+Content-Type: application/json
+
+{ "qrData": "EH-7B10-44DE" }
+
+### ---------- check-ins and numbers ----------
+
+### Checked-in tickets of event 2 (who scanned each one)
+GET http://localhost:8080/api/ushers/6/events/2/check-ins
+
+### Valid tickets, checked in and remaining for event 2
+GET http://localhost:8080/api/ushers/7/events/2/stats
+
+### ---------- not allowed ----------
+
+### 403: Nour is not assigned to event 1
+POST http://localhost:8080/api/ushers/7/events/1/scan
+Content-Type: application/json
+
+{ "qrData": "EH-3F2A-91C0" }
+
+### 403: a participant (id 3) cannot use the ushers dashboard
+GET http://localhost:8080/api/ushers/3/events
+
+### 403: an usher cannot see the numbers of an event that is not theirs
+GET http://localhost:8080/api/ushers/7/events/1/stats
+
+### ---------- managing ushers ----------
+
+### Admin creates a new usher account
+POST http://localhost:8080/api/admin/1/ushers
+Content-Type: application/json
+
+{
+  "fullName": "Youssef Ali",
+  "email": "youssef@eventhub.demo",
+  "phone": "01000000008",
+  "password": "Usher@1234",
+  "confirmPassword": "Usher@1234"
+}
+
+### Admin turns participant 5 into an usher
+POST http://localhost:8080/api/admin/1/ushers/promote/5
+
+### All ushers (admin or organizer)
+GET http://localhost:8080/api/organizers/2/ushers
+
+### Ushers of event 3
+GET http://localhost:8080/api/organizers/2/events/3/ushers
+
+### Organizer assigns usher 7 to event 3
+POST http://localhost:8080/api/organizers/2/events/3/ushers/7
+
+### Organizer removes usher 7 from event 3
+DELETE http://localhost:8080/api/organizers/2/events/3/ushers/7
