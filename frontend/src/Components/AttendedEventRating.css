@@ -1,0 +1,153 @@
+/* "Rate the events you went to" cards on the My feedback page */
+
+.attended-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin: 0 0 40px;
+  padding: 0;
+  list-style: none;
+}
+
+.attended-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 20px;
+  background: var(--eh-card);
+  animation: eh-rise 0.4s var(--eh-ease-out) both;
+}
+
+.attended-card__top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.attended-card__img {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.attended-card__img--empty {
+  display: grid;
+  place-items: center;
+  background: rgb(var(--eh-ink) / 8%);
+  color: var(--eh-accent);
+  font-size: 1.5rem;
+}
+
+.attended-card__info {
+  min-width: 0;
+  flex: 1;
+}
+
+.attended-card__info h3 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.05rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attended-card__info p {
+  margin: 4px 0 0;
+  color: var(--eh-faint);
+  font-size: 0.88rem;
+}
+
+.attended-card__badge {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(198 255 61 / 14%);
+  color: var(--eh-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.attended-card__form,
+.attended-card__done {
+  display: grid;
+  gap: 10px;
+}
+
+.attended-card__label {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.attended-card__label span {
+  color: var(--eh-faint);
+  font-weight: 400;
+}
+
+.attended-card__form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--eh-border);
+  border-radius: 12px;
+  background: var(--eh-surface);
+  color: var(--eh-text);
+  font: inherit;
+  resize: vertical;
+}
+
+.attended-card__form textarea:focus-visible {
+  outline: 2px solid var(--eh-accent);
+  outline-offset: 1px;
+}
+
+.attended-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.attended-card__count {
+  margin-right: auto;
+  color: var(--eh-faint);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.attended-card__comment {
+  margin: 0;
+  color: var(--eh-muted);
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.attended-card__saved {
+  margin-right: auto;
+  color: var(--eh-ok-ink);
+  font-size: 0.88rem;
+}
+
+.my-feedback__heading {
+  margin: 32px 0 6px;
+  font-size: 1.3rem;
+}
+
+.my-feedback__note {
+  margin: 0 0 18px;
+  color: var(--eh-faint);
+}
+
+@media (max-width: 420px) {
+  .attended-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attended-card {
+    animation: none;
+  }
+}
