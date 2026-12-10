@@ -1,0 +1,33 @@
+### =====================================================================
+### E-tickets: PDF ticket, Add to Google / Apple Calendar, email.
+### Only CONFIRMED bookings get an e-ticket. Demo: participant 3 owns booking 1 (event 1)
+### and booking 4 (event 2). Booking 2 of participant 4 is still PENDING.
+### =====================================================================
+
+### PDF e-ticket (opens in the browser / IntelliJ saves it)
+GET http://localhost:8080/api/participants/3/registrations/1/ticket.pdf
+
+### Same, as a download
+GET http://localhost:8080/api/participants/3/registrations/1/ticket.pdf?download=true
+
+### "Add to calendar" buttons: googleCalendarUrl + icsUrl
+GET http://localhost:8080/api/participants/3/registrations/1/calendar
+
+### The .ics file (Apple Calendar / Outlook open it and add the event)
+GET http://localhost:8080/api/participants/3/registrations/1/calendar.ics
+
+### "Email me my ticket" (needs BREVO_API_KEY or MAIL_USERNAME, see TICKETS.md)
+POST http://localhost:8080/api/participants/3/registrations/1/email-ticket
+
+### 409: booking 2 is still PENDING
+GET http://localhost:8080/api/participants/4/registrations/2/ticket.pdf
+
+### 404: booking 1 is not participant 4's
+GET http://localhost:8080/api/participants/4/registrations/1/ticket.pdf
+
+### Automatic email: booking an AUTOMATIC event (event 3) confirms it at once,
+### and the e-ticket is emailed in the background.
+POST http://localhost:8080/api/participants/4/registrations
+Content-Type: application/json
+
+{ "eventId": 3, "items": [ { "ticketCategoryId": 5, "quantity": 1 } ] }
