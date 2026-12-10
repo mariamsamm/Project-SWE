@@ -42,6 +42,12 @@
 <groupId>org.springframework.security</groupId>
 <artifactId>spring-security-crypto</artifactId>
 </dependency>
+<!--  E-tickets: draws the QR code printed on the PDF ticket  -->
+<dependency>
+<groupId>com.google.zxing</groupId>
+<artifactId>core</artifactId>
+<version>3.5.3</version>
+</dependency>
 </dependencies>
 <build>
 <plugins>

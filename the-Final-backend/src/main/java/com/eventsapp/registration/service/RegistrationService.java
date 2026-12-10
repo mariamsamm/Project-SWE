@@ -18,9 +18,11 @@ import com.eventsapp.registration.model.Registration;
 import com.eventsapp.registration.model.RegistrationItem;
 import com.eventsapp.registration.model.RegistrationStatus;
 import com.eventsapp.registration.repository.RegistrationRepository;
+import com.eventsapp.ticket.event.TicketConfirmedEvent;
 import com.eventsapp.user.model.Role;
 import com.eventsapp.user.model.User;
 import com.eventsapp.user.service.UserService;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,16 +53,18 @@ public class RegistrationService {
     private final NotificationService notifications;
     private final SeatService seats;
     private final TicketCodeGenerator codes;
+    private final ApplicationEventPublisher publisher;
 
     public RegistrationService(EventRepository events, RegistrationRepository registrations,
                                UserService userService, NotificationService notifications,
-                               SeatService seats, TicketCodeGenerator codes) {
+                               SeatService seats, TicketCodeGenerator codes, ApplicationEventPublisher publisher) {
         this.events = events;
         this.registrations = registrations;
         this.userService = userService;
         this.notifications = notifications;
         this.seats = seats;
         this.codes = codes;
+        this.publisher = publisher;
     }
 
     // ---------- participant ----------
@@ -139,6 +143,8 @@ public class RegistrationService {
                     + participant.getFullName() + " for \"" + event.getName() + "\" (confirmed automatically).");
             notifications.send(userId, "Your registration for \"" + event.getName()
                     + "\" is confirmed. Your ticket code: " + reg.getTicketCode());
+            // emails the PDF e-ticket and the calendar file once the booking is saved
+            publisher.publishEvent(new TicketConfirmedEvent(reg.getId()));
         } else {
             notifications.send(event.getOrganizerId(), "New registration #" + reg.getId() + " from "
                     + participant.getFullName() + " for \"" + event.getName() + "\" is waiting for your approval.");
@@ -195,6 +201,8 @@ public class RegistrationService {
         registrations.save(reg);
         notifications.send(reg.getUserId(), "Your registration for \"" + event.getName()
                 + "\" was confirmed. Your ticket code: " + reg.getTicketCode());
+        // emails the PDF e-ticket and the calendar file once the approval is saved
+        publisher.publishEvent(new TicketConfirmedEvent(reg.getId()));
         return toResponse(reg);
     }
 
