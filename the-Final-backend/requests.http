@@ -245,28 +245,3 @@ GET http://localhost:8080/api/users/2/notifications/unread-count
 
 ###
 POST http://localhost:8080/api/users/2/notifications/read-all
-
-### 1. Sign up (a code is emailed)
-POST http://localhost:8080/api/auth/signup
-Content-Type: application/json
-
-{ "fullName": "Test User", "email": "you@gmail.com", "phone": "01000000009",
-  "dateOfBirth": "2000-05-20", "password": "Demo1234!", "confirmPassword": "Demo1234!" }
-
-### 2. Login now fails (403: verify your email first)
-POST http://localhost:8080/api/auth/login
-Content-Type: application/json
-
-{ "email": "you@gmail.com", "password": "Demo1234!" }
-
-### 3. Enter the code
-POST http://localhost:8080/api/auth/verify-email
-Content-Type: application/json
-
-{ "email": "you@gmail.com", "code": "123456" }
-
-### 4. New code
-POST http://localhost:8080/api/auth/resend-code
-Content-Type: application/json
-
-{ "email": "you@gmail.com" }
