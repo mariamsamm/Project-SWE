@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import QRCode from "../Components/QRCode"
 import StatusBadge from "../Components/StatusBadge"
+import TicketActions from "../Components/TicketActions"
 import { useSession } from "../hooks/useSession"
 import { canRateEvent } from "../services/feedbackService"
 import { getMyRegistration } from "../services/registrationService"
@@ -94,6 +95,7 @@ function MyTicketPage({ registrationId }) {
             <p className="ticket-card__admits">
               Admits {registration.quantity} {registration.quantity === 1 ? "person" : "people"}. Show this at the entrance.
             </p>
+            <TicketActions userId={session.id} registrationId={registration.id} />
             <button type="button" className="btn-secondary" onClick={() => window.print()}>
               Print ticket
             </button>
