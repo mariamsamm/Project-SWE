@@ -1,0 +1,178 @@
+/* Public organizer page (?page=organizer-profile&id=). Uses the theme colours from index.css. */
+
+.org-page {
+  width: min(1200px, calc(100% - 48px));
+  margin: 24px auto 72px;
+  display: grid;
+  gap: 32px;
+}
+
+.org-muted {
+  color: var(--eh-muted);
+}
+
+.org-hero {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 24px;
+  align-items: center;
+  padding: 28px;
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 28px;
+  background: var(--eh-card);
+  box-shadow: var(--eh-glass-shadow);
+}
+
+.org-hero__avatar {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--eh-accent);
+  color: #0b0a12;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.org-hero__eyebrow {
+  margin: 0;
+  color: var(--eh-accent);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.org-hero h1 {
+  margin: 4px 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.05;
+}
+
+.org-hero p {
+  margin: 0;
+}
+
+.org-hero__bio {
+  margin-top: 12px !important;
+  max-width: 62ch;
+  line-height: 1.55;
+}
+
+.org-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.org-stats > div {
+  display: grid;
+  gap: 4px;
+  padding: 20px 22px;
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 22px;
+  background: var(--eh-card);
+}
+
+.org-stats__value {
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.org-rating {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.org-section-title {
+  margin: 0 0 16px;
+  font-size: 1.5rem;
+}
+
+.org-past-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.org-past {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 18px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid var(--eh-glass-border);
+  border-radius: 22px;
+  background: var(--eh-card);
+}
+
+.org-past__media {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--eh-surface-2);
+}
+
+.org-past__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.org-past__body {
+  display: grid;
+  gap: 6px;
+}
+
+.org-past__title {
+  color: var(--eh-text);
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.org-past__title:hover {
+  color: var(--eh-accent);
+}
+
+.org-past__ratings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 4px 0 0;
+}
+
+.org-past__ratings dt {
+  color: var(--eh-muted);
+  font-size: 0.8rem;
+}
+
+.org-past__ratings dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .org-hero {
+    grid-template-columns: 1fr;
+    text-align: left;
+  }
+
+  .org-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .org-past {
+    grid-template-columns: 1fr;
+  }
+}
+
+.org-page > .btn-primary {
+  justify-self: start;
+}

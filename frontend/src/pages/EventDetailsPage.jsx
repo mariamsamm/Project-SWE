@@ -76,7 +76,7 @@ function EventDetailsPage({ eventId }) {
               {event.organizerId && (
                 <>
                   <span>
-                    By <a href={pageUrl("user", { id: event.organizerId })}>{event.organizerName || "the organizer"}</a>
+                    By <a href={pageUrl("organizer-profile", { id: event.organizerId })}>{event.organizerName || "the organizer"}</a>
                   </span>
                   <FollowButton organizerId={event.organizerId} />
                 </>
