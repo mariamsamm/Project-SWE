@@ -1,0 +1,45 @@
+/* E-ticket buttons on the My ticket page. */
+
+.ticket-actions {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin: 8px 0 4px;
+}
+
+.ticket-actions__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ticket-actions__row .btn-primary,
+.ticket-actions__row .btn-secondary {
+  text-decoration: none;
+}
+
+.ticket-actions__muted {
+  color: var(--eh-muted);
+  font-size: 0.9rem;
+}
+
+.ticket-actions__note {
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+}
+
+.ticket-actions__note.is-ok {
+  color: var(--eh-ok-ink);
+}
+
+.ticket-actions__note.is-bad {
+  color: var(--eh-bad-ink);
+}
+
+@media print {
+  .ticket-actions {
+    display: none;
+  }
+}
