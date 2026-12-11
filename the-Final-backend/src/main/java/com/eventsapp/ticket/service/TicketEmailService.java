@@ -28,7 +28,7 @@ import java.util.Map;
 
 /**
  * Emails the e-ticket: the PDF and the .ics calendar file are attached.
- * Uses the same email settings as the verification codes (see user/service/EmailService.java):
+ * Uses the email settings of application.properties:
  *   1. BREVO_API_KEY set  -> Brevo email API over HTTPS (works on Railway). MAIL_FROM = a sender verified in Brevo.
  *   2. MAIL_USERNAME set  -> Gmail SMTP with an app password (works on a laptop, not on Railway).
  *   3. neither            -> nothing is sent and the answer says so.
