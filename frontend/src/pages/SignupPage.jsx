@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { signup, validateSignup } from "../services/authService"
-import VerifyEmailForm from "../Components/VerifyEmailForm"
 import { goTo, pageUrl, safeNext } from "../utils/navigation"
 import "./AccountPages.css"
 
@@ -12,8 +11,6 @@ function SignupPage() {
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState("")
   const [busy, setBusy] = useState(false)
-  const [pendingEmail, setPendingEmail] = useState("") // set after signup: shows the code screen
-  const [codeJustSent, setCodeJustSent] = useState(true)
   const [today] = useState(() => new Date().toISOString().slice(0, 10))
 
   function update(event) {
@@ -34,18 +31,9 @@ function SignupPage() {
     }
     setBusy(true)
     try {
-      const result = await signup(values)
-      setCodeJustSent(true)
-      setPendingEmail(result.email)
-      setBusy(false)
+      await signup(values)
+      goTo(next)
     } catch (caught) {
-      // This email signed up before but never entered its code: let the user finish it now.
-      if (caught.status === 409 && /not verified/i.test(caught.message)) {
-        setCodeJustSent(false)
-        setPendingEmail(values.email.trim().toLowerCase())
-        setBusy(false)
-        return
-      }
       setErrors(caught.fieldErrors ?? {})
       setFormError(caught.message)
       setBusy(false)
@@ -74,20 +62,6 @@ function SignupPage() {
           </p>
         )}
       </>
-    )
-  }
-
-  if (pendingEmail) {
-    return (
-      <main className="account-page">
-        <VerifyEmailForm
-          email={pendingEmail}
-          idPrefix="signup-verify"
-          justSent={codeJustSent}
-          onBack={() => setPendingEmail("")}
-          onVerified={() => goTo(next)}
-        />
-      </main>
     )
   }
 
