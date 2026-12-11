@@ -20,11 +20,7 @@ USE eventhub;
 -- ---------------------------------------------------------------------
 -- 1. users: every person who can log in. The role decides which page
 --    opens after login (PARTICIPANT -> homepage, ORGANIZER -> /organizer,
---    ADMIN -> /admin).
---    email_verified: true after the user typed the code that was emailed
---    to him. The demo accounts are verified (default TRUE); the backend
---    saves FALSE for every new signup, and login is refused until the
---    email is verified.
+--    ADMIN -> /admin)
 -- ---------------------------------------------------------------------
 CREATE TABLE users (
     id             BIGINT       NOT NULL AUTO_INCREMENT,
@@ -35,7 +31,6 @@ CREATE TABLE users (
     phone          VARCHAR(20),
     date_of_birth  DATE,
     is_active      BOOLEAN      NOT NULL DEFAULT TRUE,
-    email_verified BOOLEAN      NOT NULL DEFAULT TRUE,
     created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
@@ -43,22 +38,6 @@ CREATE TABLE users (
     CONSTRAINT chk_users_role CHECK (role IN ('PARTICIPANT', 'ORGANIZER', 'ADMIN', 'USHER'))
 );
 
--- ---------------------------------------------------------------------
--- 1b. email_verifications: the pending 6-digit code of a user who just
---     signed up. Only the BCrypt hash of the code is stored. The code
---     lasts 10 minutes, allows 5 wrong tries, and a new one can be
---     asked once per minute. The row is deleted after a good code.
---     Matches user/model/EmailVerification.java.
--- ---------------------------------------------------------------------
-CREATE TABLE email_verifications (
-    user_id       BIGINT       NOT NULL,
-    code_hash     VARCHAR(100) NOT NULL,
-    expires_at    DATETIME     NOT NULL,
-    attempts      INT          NOT NULL DEFAULT 0,
-    last_sent_at  DATETIME     NOT NULL,
-    PRIMARY KEY (user_id),
-    CONSTRAINT fk_email_verifications_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-);
 
 -- ---------------------------------------------------------------------
 -- 2. admins: extra details for users whose role is ADMIN.
@@ -615,12 +594,8 @@ INSERT INTO feedback (feedback_id, user_id, event_id, event_rating, organizer_ra
 -- =====================================================================
 
 -- Login: find the account for an email; the backend then checks the
--- password against password_hash with BCrypt, checks email_verified,
--- and opens the page by role.
--- SELECT id, full_name, role, password_hash, email_verified FROM users WHERE email = 'samir@eventhub.demo' AND is_active = TRUE;
-
--- Users who signed up but have not entered their email code yet.
--- SELECT id, full_name, email, created_at FROM users WHERE email_verified = FALSE;
+-- password against password_hash with BCrypt and opens the page by role.
+-- SELECT id, full_name, role, password_hash FROM users WHERE email = 'samir@eventhub.demo' AND is_active = TRUE;
 
 -- Organizer dashboard: my events with their numbers.
 -- SELECT * FROM event_stats WHERE organizer_id = 2;
