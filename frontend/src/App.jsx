@@ -23,6 +23,8 @@ import AdminHistoryPage from "./pages/AdminHistoryPage"
 import WebsiteFeedbackPage from "./pages/WebsiteFeedbackPage"
 import TicketCheckPage from "./pages/TicketCheckPage"
 import ProfilePage from "./pages/ProfilePage"
+import UsherDashboard from "./pages/UsherDashboard"
+import UsherEventPage from "./pages/UsherEventPage"
 import { useEffect, useRef } from "react"
 
 function AccountDialog({ children, onClose, title }) {
@@ -63,7 +65,7 @@ function App() {
   const page = params.get("page")
   // Dashboards have their own side menu, so they get no footer.
   const isStaffPage =
-    page?.startsWith("admin") || ["organizer", "create-event", "manage-event", "check-in", "review-event"].includes(page)
+    page?.startsWith("admin") || ["organizer", "create-event", "manage-event", "check-in", "review-event", "usher", "usher-event"].includes(page)
 
   let content
   if (page === "login" || page === "signup") {
@@ -99,6 +101,8 @@ function App() {
   else if (page === "history") content = <MyHistoryPage />
   else if (page === "admin-history") content = <AdminHistoryPage userId={params.get("user")} />
   else if (page === "check-in") content = <CheckInPage eventId={params.get("id")} />
+  else if (page === "usher") content = <UsherDashboard />
+  else if (page === "usher-event") content = <UsherEventPage eventId={params.get("id")} />
   else if (page === "review-event") content = <ReviewEventPage eventId={params.get("id")} />
   else if (page === "registrations") content = <MyRegistrationsPage />
   else if (page === "ticket") content = <MyTicketPage registrationId={params.get("id") ?? ""} />

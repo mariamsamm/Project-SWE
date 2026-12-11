@@ -12,7 +12,7 @@ const INTRO = "Everything you did on EventHub, newest first."
 
 /**
  * ?page=history — "My activity".
- * Organizers see it inside their dashboard frame, participants as a normal page.
+ * Organizers and ushers see it inside their dashboard frame, participants as a normal page.
  * Admins are sent to the full activity log.
  */
 function MyHistoryPage() {
@@ -29,10 +29,10 @@ function MyHistoryPage() {
     return <main className="account-page"><p role="status">Redirecting…</p></main>
   }
 
-  if (session.role === "ORGANIZER") {
+  if (session.role === "ORGANIZER" || session.role === "USHER") {
     return (
-      <StaffLayout roles={["ORGANIZER"]} active="history">
-        <StaffHeader eyebrow="Organizer" title="My activity">
+      <StaffLayout roles={[session.role]} active="history">
+        <StaffHeader eyebrow={session.role === "USHER" ? "Usher" : "Organizer"} title="My activity">
           <p className="organizer-muted staff-header-note">{INTRO}</p>
         </StaffHeader>
         <section className="organizer-panel" aria-label="My activity">

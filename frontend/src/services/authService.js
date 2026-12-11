@@ -10,6 +10,7 @@ const SESSION_KEY = "eventhub.session"
 export const DEMO_ACCOUNT = { email: "mariam@eventhub.demo", password: "Demo1234!" }
 export const DEMO_ORGANIZER = { email: "samir@eventhub.demo", password: "Organizer123!" }
 export const DEMO_ADMIN = { email: "layla@eventhub.demo", password: "Admin123!" }
+export const DEMO_USHER = { email: "shahd@eventhub.demo", password: "Demo1234!" }
 
 /* ---------- validation (also used by the forms) ---------- */
 
