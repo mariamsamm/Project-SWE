@@ -33,6 +33,7 @@ export async function api(path, { method = "GET", body, form } = {}) {
     const details = Array.isArray(data?.details) && data.details.length ? ` ${data.details.join(" ")}` : ""
     const error = new Error((data?.message ?? `Request failed (${response.status}).`) + details)
     error.status = response.status
+    error.data = data // the full answer, for endpoints that send useful data with an error (usher scan)
     throw error
   }
   return data
