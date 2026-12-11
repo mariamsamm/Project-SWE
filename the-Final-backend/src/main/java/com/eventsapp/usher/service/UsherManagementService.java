@@ -62,11 +62,8 @@ public class UsherManagementService {
         if (!request.password().equals(request.confirmPassword())) {
             throw new BadRequestException("Passwords do not match.");
         }
-        User usher = new User(cleanName, cleanEmail, encoder.encode(request.password()),
-                Role.USHER, cleanPhone, null);
-        // the admin made this account, so there is no email code to type: it can log in at once
-        usher.setEmailVerified(true);
-        usher = users.save(usher);
+        User usher = users.save(new User(cleanName, cleanEmail, encoder.encode(request.password()),
+                Role.USHER, cleanPhone, null));
         return UsherResponse.from(usher, List.of());
     }
 
@@ -80,9 +77,6 @@ public class UsherManagementService {
         }
         if (user.getRole() != Role.PARTICIPANT) {
             throw new ConflictException("Only participants can become ushers.");
-        }
-        if (!user.isEmailVerified()) {
-            throw new ConflictException("This user has not verified their email yet.");
         }
         user.setRole(Role.USHER);
         return UsherResponse.from(users.save(user), List.of());
