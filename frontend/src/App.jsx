@@ -25,6 +25,7 @@ import TicketCheckPage from "./pages/TicketCheckPage"
 import ProfilePage from "./pages/ProfilePage"
 import UsherDashboard from "./pages/UsherDashboard"
 import UsherEventPage from "./pages/UsherEventPage"
+import AdminUshersPage from "./pages/AdminUshersPage"
 import { useEffect, useRef } from "react"
 
 function AccountDialog({ children, onClose, title }) {
@@ -100,6 +101,7 @@ function App() {
   else if (page === "my-feedback") content = <MyFeedbackPage saved={params.get("saved")} />
   else if (page === "history") content = <MyHistoryPage />
   else if (page === "admin-history") content = <AdminHistoryPage userId={params.get("user")} />
+  else if (page === "admin-ushers") content = <AdminUshersPage />
   else if (page === "check-in") content = <CheckInPage eventId={params.get("id")} />
   else if (page === "usher") content = <UsherDashboard />
   else if (page === "usher-event") content = <UsherEventPage eventId={params.get("id")} />
