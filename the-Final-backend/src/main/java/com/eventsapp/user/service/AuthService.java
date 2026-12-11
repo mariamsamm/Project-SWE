@@ -21,10 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/**
- * Sign up, verify email, log in, profile. Passwords are checked with BCrypt.
- * A new account cannot log in until the email code is confirmed.
- */
+/** Sign up, log in, profile. Passwords are checked with BCrypt (the demo accounts in the .sql file use BCrypt too). */
 @Service
 public class AuthService {
 
@@ -32,16 +29,13 @@ public class AuthService {
     private final OrganizerRepository organizers;
     private final PasswordEncoder encoder;
     private final UserService userService;
-    private final EmailVerificationService verification;
 
     public AuthService(UserRepository users, OrganizerRepository organizers,
-                       PasswordEncoder encoder, UserService userService,
-                       EmailVerificationService verification) {
+                       PasswordEncoder encoder, UserService userService) {
         this.users = users;
         this.organizers = organizers;
         this.encoder = encoder;
         this.userService = userService;
-        this.verification = verification;
     }
 
     /** True if an account with this email already exists. */
@@ -50,7 +44,7 @@ public class AuthService {
         return users.existsByEmailIgnoreCase(InputValidator.requireValidEmail(email));
     }
 
-    /** Creates a PARTICIPANT account (not verified yet) and emails the 6-digit code. */
+    /** Creates a PARTICIPANT account. */
     @Transactional
     public UserResponse register(RegisterRequest request) {
         String cleanName = InputValidator.requireValidFullName(request.fullName());
@@ -60,12 +54,7 @@ public class AuthService {
         if (cleanEmail.length() > 150) {
             throw new BadRequestException("Email is too long (max 150 characters).");
         }
-        User existing = users.findByEmailIgnoreCase(cleanEmail).orElse(null);
-        if (existing != null) {
-            if (!existing.isEmailVerified()) {
-                throw new ConflictException("This email is already registered but not verified. "
-                        + "Enter the code we sent you, or ask for a new one.");
-            }
+        if (users.findByEmailIgnoreCase(cleanEmail).isPresent()) {
             throw new ConflictException("This email is already registered. Please log in.");
         }
 
@@ -79,23 +68,7 @@ public class AuthService {
 
         User user = new User(cleanName, cleanEmail, encoder.encode(request.password()),
                 Role.PARTICIPANT, cleanPhone, request.dateOfBirth());
-        User saved = users.save(user);
-        // The email is sent in the background after the account is saved (see EmailService).
-        verification.sendNewCode(saved);
-        return toResponse(saved);
-    }
-
-    /**
-     * Checks the code. Not @Transactional on purpose: the wrong-attempt counter must be saved
-     * even when the answer is an error.
-     */
-    public UserResponse verifyEmail(String email, String code) {
-        return toResponse(verification.verify(email, code));
-    }
-
-    /** Sends a new code (at most one per minute). */
-    public void resendCode(String email) {
-        verification.resend(email);
+        return toResponse(users.save(user));
     }
 
     /** Works for admins, organizers and participants. The frontend reads "role" to open the right page. */
@@ -109,13 +82,10 @@ public class AuthService {
         if (!encoder.matches(request.password(), user.getPasswordHash())) {
             throw new UnauthorizedException("Invalid email or password.");
         }
-        if (!user.isEmailVerified()) {
-            throw new ForbiddenException("Please verify your email first. Enter the code we sent you.");
-        }
         return toResponse(user);
     }
 
-    /** Name and phone can change here. The email cannot, because a new email would not be verified. */
+    /** Name, email and phone can change here. */
     @Transactional
     public UserResponse updateProfile(Long userId, UpdateProfileRequest request) {
         User user = userService.get(userId);
@@ -125,10 +95,13 @@ public class AuthService {
         String cleanName = InputValidator.requireValidFullName(request.fullName());
         String cleanEmail = InputValidator.requireValidEmail(request.email());
         String cleanPhone = InputValidator.cleanPhone(request.phone());
-        if (!cleanEmail.equalsIgnoreCase(user.getEmail())) {
-            throw new BadRequestException("The email cannot be changed because it is verified.");
-        }
+        users.findByEmailIgnoreCase(cleanEmail).ifPresent(existing -> {
+            if (!existing.getId().equals(user.getId())) {
+                throw new ConflictException("This email is already used by another account.");
+            }
+        });
         user.setFullName(cleanName);
+        user.setEmail(cleanEmail);
         user.setPhone(cleanPhone);
         return toResponse(users.save(user));
     }
