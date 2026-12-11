@@ -219,12 +219,17 @@ export const ROLES = [
   { role: "PARTICIPANT", label: "Participant" },
   { role: "ORGANIZER", label: "Organizer" },
   { role: "ADMIN", label: "Admin" },
+  { role: "USHER", label: "Usher" },
 ]
 
-/** The backend can only turn a participant into an organizer. */
+/** The backend can only turn a participant into an organizer or an usher. */
 export async function setUserRole(userId, role, admin) {
   if (String(userId) === String(admin.id)) throw new Error("You can't change your own role.")
-  if (role !== "ORGANIZER") throw new Error("The backend can only make a participant an organizer.")
+  if (role === "USHER") {
+    await api(`${base()}/ushers/promote/${userId}`, { method: "POST" })
+    return
+  }
+  if (role !== "ORGANIZER") throw new Error("The backend can only make a participant an organizer or an usher.")
   const user = (await listUsers()).find((item) => String(item.id) === String(userId))
   if (!user) throw new Error("This user no longer exists.")
   await api(`${base()}/organizers`, {
