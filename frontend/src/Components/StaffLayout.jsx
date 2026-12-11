@@ -3,8 +3,9 @@ import { useSession } from "../hooks/useSession"
 import { currentPathWithSearch, goTo, pageUrl } from "../utils/navigation"
 import AdminSidebar from "./AdminSidebar"
 import OrganizerSidebar from "./OrganizerSidebar"
+import UsherSidebar from "./UsherSidebar"
 
-const ROLE_WORDS = { ORGANIZER: "event organizers", ADMIN: "admins" }
+const ROLE_WORDS = { ORGANIZER: "event organizers", ADMIN: "admins", USHER: "ushers" }
 
 function initials(name) {
   return name
@@ -47,11 +48,11 @@ export function StaffHeader({ eyebrow, title, badge, aside, children }) {
 }
 
 /**
- * Page frame for organizer and admin pages: checks who is logged in,
+ * Page frame for organizer, admin and usher pages: checks who is logged in,
  * shows the right side menu, and only then shows the page (`children`).
  * `roles` lists who may open the page, for example ["ADMIN"].
  */
-function StaffLayout({ roles, active, pendingCount, children }) {
+function StaffLayout({ roles, active, pendingCount, eventId, children }) {
   const session = useSession()
   const allowed = Boolean(session) && roles.includes(session.role)
 
@@ -89,6 +90,8 @@ function StaffLayout({ roles, active, pendingCount, children }) {
     <main className="organizer">
       {session.role === "ADMIN" ? (
         <AdminSidebar active={active} pendingCount={pendingCount} />
+      ) : session.role === "USHER" ? (
+        <UsherSidebar active={active} eventId={eventId} />
       ) : (
         <OrganizerSidebar active={active} />
       )}
