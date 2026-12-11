@@ -20,6 +20,12 @@
 | Issue | Task | Owner |
 |---|---|---|
 | #44 | Event | Ahmed |
+| PR #7 | Organizer event models and repository | Ahmed |
+| PR #12 | Organizer create event endpoint | Ahmed |
+| PR #13 | Organizer image upload endpoint | Ahmed |
+| PR #14 | Organizer list events | Ahmed |
+| PR #75 | Organizer backend API config | Ahmed |
+| PR #76 | Organizer backend setup | Ahmed |
 | #48 | Registration | Mariam E. |
 | #49 | RegistrationStatus | Mariam E. |
 | #50 | RegistrationAnswer | Mariam E. |
@@ -32,6 +38,10 @@
 | #60 | Organizer Dashboard | Mariam S. |
 | #61 | Create Event | Mariam S. |
 | #62 | Manage Event | Mariam S. |
+| PR #1 | Frontend base files | Layla |
+| PR #2 | Events homepage with carousel and navigation | Layla |
+| PR #4 | Event details, ticket selection, featured carousel | Layla |
+| PR #5 | Participant accounts, booking and QR tickets | Layla |
 
 ## 2. Daily Stand-ups
 | Date | Member | Done | Next | Blockers |
@@ -50,6 +60,8 @@
 ## 3. Sprint Review (date: 17/11/2026)
 
 **Done (closed on GitHub by Nov 17):** #44, #48–#52, #60, #61, #62, #80–#83
+
+**Also merged:** Ahmed's organizer backend (PRs #7, #12–#14, #75, #76); Layla's homepage, event details, booking and QR ticket pages (PRs #1, #2, #4, #5)
 
 **Not done → moved to next sprint:** #43 EventOrganizer, #45 EventStatus, #47 ApprovalMode, #53 Ticket, #54 CheckIn
 
