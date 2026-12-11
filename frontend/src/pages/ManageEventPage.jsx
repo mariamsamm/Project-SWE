@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
+import EventUshersTab from "../Components/EventUshersTab"
 import ConfirmationModal from "../Components/ConfirmationModal"
 import DashboardCard from "../Components/DashboardCard"
 import FeedbackSummary from "../Components/FeedbackSummary"
@@ -45,6 +46,7 @@ const TABS = [
   { id: "attendance", label: "Attendance" },
   { id: "messages", label: "Messages" },
   { id: "feedback", label: "Feedback" },
+  { id: "ushers", label: "Ushers" },
 ]
 
 const STATUS_FILTERS = [
@@ -1137,6 +1139,7 @@ function ManageEvent({ eventId }) {
             />
           )}
           {tab === "feedback" && <FeedbackSummary eventId={event.id} />}
+          {tab === "ushers" && <EventUshersTab event={event} onMessage={setToast} />}
           {tab === "attendance" && <AttendanceTab event={event} registrations={registrations} totals={totals} />}
           {tab === "messages" && (
             <MessagesTab
