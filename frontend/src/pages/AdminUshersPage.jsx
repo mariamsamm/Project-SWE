@@ -215,7 +215,7 @@ function AdminUshers() {
             <h2 id="promote-title">Make a participant an usher</h2>
           </div>
           <p className="organizer-muted staff-tab-intro">
-            For someone who already has an account. Only participants with a verified email can become ushers.
+            For someone who already has a participant account.
           </p>
           {participants.length === 0 ? (
             <p className="organizer-muted">No participants to choose from.</p>
