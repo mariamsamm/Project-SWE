@@ -27,6 +27,12 @@ function getTabs(session, page) {
       href: pageUrl("create-event"),
       active: page === "create-event",
     })
+  } else if (session?.role === "USHER") {
+    tabs.push({
+      label: "Ushers",
+      href: pageUrl("usher"),
+      active: page === "usher" || page === "usher-event",
+    })
   } else if (session?.role === "ADMIN") {
     tabs.push({
       label: "Admin",
