@@ -1,0 +1,62 @@
+/* Ushers dashboard: builds on OrganizerPages.css and StaffPages.css. */
+
+/* Orange result: the ticket is real but can't be used here (other event / not confirmed). */
+.staff-result--orange {
+  background: rgb(255 159 61 / 16%);
+  color: #ffb466;
+}
+
+.staff-result--orange .staff-result__icon {
+  background: #ff9f3d;
+}
+
+:root[data-theme="light"] .staff-result--orange {
+  color: #a85300;
+}
+
+.usher-result__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+}
+
+.usher-event-count {
+  font-weight: 700;
+  color: var(--eh-accent);
+}
+
+.usher-progress .seats-list__track {
+  margin: 0.75rem 0 1rem;
+}
+
+.usher-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.usher-numbers div {
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 4%);
+}
+
+:root[data-theme="light"] .usher-numbers div {
+  background: rgb(0 0 0 / 4%);
+}
+
+.usher-numbers dt {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.usher-numbers dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.staff-attendees .organizer-muted + .organizer-muted {
+  display: block;
+}
