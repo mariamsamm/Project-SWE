@@ -108,7 +108,7 @@ export async function signup(values) {
     throw error
   }
   try {
-    await api("/api/auth/signup", {
+    const user = await api("/api/auth/signup", {
       method: "POST",
       body: {
         fullName: values.name.trim(),
@@ -119,29 +119,12 @@ export async function signup(values) {
         confirmPassword: values.confirmPassword,
       },
     })
-    // The account exists but is not verified yet, so the user is NOT logged in here.
-    return { email: normalizeEmail(values.email) }
+    // The new account is logged in at once.
+    return setSession(toUser(user))
   } catch (error) {
     if (error.status === 409) error.fieldErrors = { email: error.message }
     throw error
   }
-}
-
-/** Checks the 6-digit code. If it is right, the user is verified and logged in. */
-export async function verifyEmail(emailInput, code) {
-  const user = await api("/api/auth/verify-email", {
-    method: "POST",
-    body: { email: normalizeEmail(emailInput), code: String(code).trim() },
-  })
-  return setSession(toUser(user))
-}
-
-/** Sends a new code (the backend allows one per minute). */
-export async function resendCode(emailInput) {
-  await api("/api/auth/resend-code", {
-    method: "POST",
-    body: { email: normalizeEmail(emailInput) },
-  })
 }
 
 export async function login(emailInput, password) {
@@ -191,7 +174,7 @@ export async function getProfile(userId) {
 }
 
 /**
- * Saves a new name and phone. The email is sent unchanged: the backend refuses to change a verified email.
+ * Saves a new name and phone (the email is sent unchanged).
  * The logged-in session is refreshed so the new name shows everywhere at once.
  */
 export async function updateProfile(userId, { name, email, phone }) {
