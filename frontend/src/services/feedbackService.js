@@ -15,9 +15,14 @@ import { api } from "./api"
 export const EVENT_FIELDS = ["eventRating", "organizerRating", "eventComment", "organizerComment"]
 export const WEBSITE_FIELDS = ["websiteRating", "bookingEaseRating", "navigationRating", "websiteComment"]
 
-/** A ticket can be rated once it was checked in at the event (the participant attended). */
+/**
+ * A confirmed ticket can be rated once it was checked in at the event,
+ * or once the event has ended (same rule as the backend's FeedbackService).
+ */
 export function canRateEvent(registration) {
-  return registration?.status === "CONFIRMED" && Boolean(registration.checkedInAt)
+  if (registration?.status !== "CONFIRMED") return false
+  const end = registration.event?.endDate
+  return Boolean(registration.checkedInAt) || (Boolean(end) && new Date(end).getTime() < Date.now())
 }
 
 /** The questions and star labels of one part of the form: "event" or "website". */
