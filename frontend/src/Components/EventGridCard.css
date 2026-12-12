@@ -103,21 +103,16 @@
 
 .grid-card__chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   min-width: 0;
   margin-top: 4px;
 }
 
-/* Keep both chips on one line: the price never shrinks, the category does */
+/* Chips show their full text; if they don't fit on one line, the price moves to a second line */
 .grid-card__chips .chip {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.grid-card__chips .chip--accent {
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 /* Round glass arrow, like TickPick's blue circle */
