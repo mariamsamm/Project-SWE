@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react"
-import { emailTicket, getCalendarLinks, ticketPdfUrl } from "../services/ticketService"
+import { getCalendarLinks, ticketPdfUrl } from "../services/ticketService"
 import "./TicketActions.css"
 
 /**
  * E-ticket buttons on the My ticket page (only for CONFIRMED bookings):
- * PDF ticket, "Add to calendar" (Google link + .ics file for Apple / Outlook) and "Email me my ticket".
+ * PDF ticket and "Add to calendar" (Google link + .ics file for Apple / Outlook).
  */
 function TicketActions({ userId, registrationId }) {
   const [calendar, setCalendar] = useState(null)
-  const [sending, setSending] = useState(false)
-  const [note, setNote] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -20,19 +18,6 @@ function TicketActions({ userId, registrationId }) {
       active = false
     }
   }, [userId, registrationId])
-
-  async function sendEmail() {
-    setSending(true)
-    setNote(null)
-    try {
-      const answer = await emailTicket(userId, registrationId)
-      setNote({ ok: answer.sent, text: answer.message || (answer.sent ? `Sent to ${answer.to}.` : "The email could not be sent.") })
-    } catch (caught) {
-      setNote({ ok: false, text: caught.message })
-    } finally {
-      setSending(false)
-    }
-  }
 
   return (
     <div className="ticket-actions" aria-label="E-ticket">
@@ -59,17 +44,6 @@ function TicketActions({ userId, registrationId }) {
           <span className="ticket-actions__muted">Loading calendar links…</span>
         )}
       </div>
-
-      <div className="ticket-actions__row">
-        <button type="button" className="btn-secondary" disabled={sending} onClick={sendEmail}>
-          {sending ? "Sending…" : "Email me my ticket"}
-        </button>
-      </div>
-      {note && (
-        <p className={note.ok ? "ticket-actions__note is-ok" : "ticket-actions__note is-bad"} role="status">
-          {note.text}
-        </p>
-      )}
     </div>
   )
 }
