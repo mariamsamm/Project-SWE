@@ -33,8 +33,6 @@ function MyTicketPage({ registrationId }) {
     }
   }, [registrationId, session])
 
-  const back = <a href={pageUrl("registrations")}>← My registrations</a>
-
   if (!session) return <main className="account-page"><p role="status">Redirecting to log in…</p></main>
 
   if (status === "loading") return <main className="account-page"><p role="status">Loading your ticket…</p></main>
@@ -42,7 +40,6 @@ function MyTicketPage({ registrationId }) {
   if (status === "error") {
     return (
       <main className="account-page">
-        {back}
         <p role="alert">We couldn&apos;t load this ticket. Please try again.</p>
       </main>
     )
@@ -52,7 +49,6 @@ function MyTicketPage({ registrationId }) {
   if (!registration) {
     return (
       <main className="account-page">
-        {back}
         <h1>Ticket not found</h1>
         <p>This ticket doesn&apos;t exist or isn&apos;t on your account.</p>
       </main>
@@ -64,7 +60,6 @@ function MyTicketPage({ registrationId }) {
 
   return (
     <main className="account-page">
-      {back}
       <h1>My ticket</h1>
 
       <article className="ticket-card">
@@ -104,7 +99,7 @@ function MyTicketPage({ registrationId }) {
                 Rate this event
               </a>
             ) : (
-              <p className="ticket-card__admits">After your ticket is scanned at the event, you can rate the event and its organizer here.</p>
+              <p className="ticket-card__admits">After your ticket is scanned at the event (or once the event ends), you can rate the event and its organizer here.</p>
             )}
           </div>
         ) : (
