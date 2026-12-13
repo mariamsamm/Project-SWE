@@ -59,7 +59,7 @@
 | 5 | Usher dashboard / QR scanner | Mariam E. (Masry) | In progress |
 | 6 | Email authentication | Ahmed (backend), Layla (code screen + Brevo sending fix) | In progress |
 | 7 | Dynamic 3D seating option (UGRF) | Mariam E. (backend), Layla (frontend) | 1/3 (theatre done; arena and stadium left) |
-| 8 | Seat hold timer – 10 min (UGRF) | Not assigned yet | To do |
+| 8 | Seat hold timer – 10 min (UGRF) | Mariam E. | ✅ Done |
 | 9 | Waitlist when a ticket is sold or refunded (UGRF) | Not assigned yet | To do |
 
 ## 3. Sprint Review (date: 07/12/2026)
