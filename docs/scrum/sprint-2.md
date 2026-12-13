@@ -27,9 +27,13 @@
 | #63 | Admin Dashboard | Mariam S. |
 | #64 | Review Event | Mariam S. |
 | #65 | Check-in | Mariam S. |
-| #66 | Home | Layla |
-| #67 | Event Details | Layla |
-| #68 | Login | Layla |
+| #66 | Home (built in Sprint 1, connected to real data here) | Layla |
+| #67 | Event Details (built in Sprint 1, connected to real data here) | Layla |
+| #68 | Login (built in Sprint 1, connected to real data here) | Layla |
+| – | API helper, data mappers, frontend services connected to the backend | Layla |
+| – | Move admin, user and notification classes to Spring Boot (the-Final-backend) | Abdelrahman |
+| – | Move organizer backend to Spring Boot (Category, Venue, PublicEventController, exceptions) | Ahmed |
+| – | Hosting fixes: timezone fix, ApprovalMode fix, env variables, Railway + Vercel deployment | Mariam S. |
 
 ## 2. Daily Stand-ups
 | Date | Member | Done | Next | Blockers |
@@ -49,7 +53,7 @@
 
 **Done (closed on GitHub by Dec 1):** #47, #53, #54, #63–#68, #92, #93, #94, #98
 
-**Also done:** backend merged into the-Final-backend (Spring Boot); frontend live on Vercel; backend + MySQL hosted on Railway
+**Also done:** backend merged into the-Final-backend (Spring Boot); frontend live on Vercel; backend + MySQL hosted on Railway (set up by Mariam S., with the timezone and ApprovalMode fixes)
 
 **Not done → moved to next sprint:** #43 EventOrganizer, #45 EventStatus, #69 Signup, #70 My Registrations, #71 My Ticket, #86–#90 organizer backend updates
 
