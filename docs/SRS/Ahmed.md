@@ -1,4 +1,3 @@
-# Ahmed – Events, Authentication and Public Organizer Page
 
 ## 2. Introduction
 
