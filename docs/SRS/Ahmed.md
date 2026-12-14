@@ -1,6 +1,3 @@
-# EventHub – SRS Contributions
-**Prepared by: Ahmed**
-
 # Introduction
 
 ## Purpose
