@@ -14,7 +14,6 @@ flowchart LR
 
     S(["EventHub<br/>Event Ticketing System"])
 
-    EM["Email service<br/>(Brevo API / Gmail SMTP)"]
     CAL["Calendar apps<br/>(Google / Outlook / Apple)"]
     CAM["Phone camera<br/>(QR scanner)"]
     DB[("MySQL database")]
@@ -25,7 +24,6 @@ flowchart LR
     A -- "review events, manage users" --> S
     U -- "scan tickets at the door" --> S
 
-    S -- "PDF e-tickets + calendar files" --> EM
     S -- ".ics files / add-to-calendar links" --> CAL
     CAM -- "ticket code (QR)" --> S
     S <-- "read / write data" --> DB
@@ -48,21 +46,17 @@ flowchart TB
         F["UserHistoryFilter<br/>(logs every request)"]
         SV["Services<br/>business rules"]
         R["Repositories<br/>Spring Data JPA + JdbcTemplate"]
-        L["Background jobs<br/>@Async e-ticket email · @Scheduled seat-hold clean-up"]
+        L["Background job<br/>@Scheduled seat-hold clean-up"]
         F --> C --> SV --> R
-        SV -. "TicketConfirmedEvent" .-> L
+        L --> R
     end
 
     subgraph Data["Data tier"]
         DB[("MySQL 8<br/>eventhub")]
     end
 
-    EXT["Email service<br/>Brevo / Gmail"]
-
     FE -- "HTTPS + JSON" --> F
     R --> DB
-    L --> EXT
-    SV --> EXT
 ```
 
 ### Backend packages (one package per feature)
@@ -74,7 +68,7 @@ flowchart LR
     organizer["organizer<br/>events · categories · images"]
     admin["admin<br/>event review · users · reports"]
     registration["registration<br/>booking · approval · check-in"]
-    ticket["ticket<br/>PDF · QR · calendar · email"]
+    ticket["ticket<br/>PDF · QR · calendar"]
     seating["seating<br/>theatre seat map · seat hold"]
     arena["arena<br/>standing arena map"]
     usher["usher<br/>assign ushers · scan tickets"]
@@ -85,7 +79,6 @@ flowchart LR
 
     registration --> organizer
     registration --> notification
-    registration -. "publishes TicketConfirmedEvent" .-> ticket
     ticket --> registration
     seating --> registration
     seating --> organizer
