@@ -18,6 +18,7 @@ function lowestPrice(event) {
 
 function HomePage() {
   const [events, setEvents] = useState([])
+  const [now] = useState(() => Date.now()) // read the clock once, when the page opens ("This week" filter)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [slide, setSlide] = useState(0)
@@ -75,7 +76,6 @@ function HomePage() {
   const categories = [...new Set(events.map((event) => event.category).filter(Boolean))]
 
   // Category + quick filters + sort, then show the first `visible` cards.
-  const now = Date.now()
   const filtered = events
     .filter((event) => !category || event.category === category)
     .filter((event) => {
