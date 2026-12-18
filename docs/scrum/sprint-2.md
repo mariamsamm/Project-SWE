@@ -1,20 +1,26 @@
-# Sprint 2 – Backend integration & deployment (Nov 18 – Dec 1)
-**Milestone:** M2
+# Sprint 2 – Spring Boot backend, integration & deployment (18 Nov – 1 Dec 2026)
+**Milestone:** M2 · **Length:** 14 days · **Scrum master:** Mariam Samir
 
-## 1. Sprint Planning (date: 18/11/2026)
+Sprint cycle (Chapter 3): **Assess → Select → Develop → Review**
 
-**Attendees:** Ahmed Khaled, Mariam El Masry, Abdelrahman, Mariam Samir, Layla Shaheen
+## 1. Assess
 
-**Sprint goal:** Move the backend to Spring Boot, merge it into one backend (the-Final-backend), connect the frontend to the real API and deploy the website.
+- Carried over from Sprint 1: #43 EventOrganizer, #45 EventStatus, #47 ApprovalMode, #53 Ticket, #54 CheckIn
+- The backend was plain Java in separate folders, and the frontend used demo data, so the pages could not show real events yet.
+- Decisions: move the backend to **Spring Boot**, merge it into **one** folder (`the-Final-backend`), use **MySQL** (built in MySQL Workbench).
+
+## 2. Select – Sprint planning (18/11/2026)
+
+**Attendees:** Ahmed Khaled, Mariam El Masry, Abdelrahman, Mariam Samir (Scrum master), Layla Shaheen
+**Customer requirements:** Phase 1 requirement list (working website with real data)
+
+**Sprint goal:** Move the backend to Spring Boot, merge it into one backend, connect the frontend to the real API and deploy the website.
 
 ### Changes since Sprint 1
-- Backend moves from plain Java to Spring Boot, merged into one folder: the-Final-backend
-- Database: MySQL (built in MySQL Workbench)
 - Layla also handles the API connection layer (API helper, services, mappers)
 - Mariam S. builds the organizer check-in page (QR scanning) on the frontend
-- Carried over from Sprint 1: #43 EventOrganizer, #45 EventStatus, #47 ApprovalMode, #53 Ticket, #54 CheckIn
 
-### Sprint backlog (M2 issues)
+### Sprint backlog (selected from the product backlog, M2)
 | Issue | Task | Owner |
 |---|---|---|
 | #47 | ApprovalMode | Ahmed |
@@ -35,32 +41,86 @@
 | – | Move organizer backend to Spring Boot (Category, Venue, PublicEventController, exceptions) | Ahmed |
 | – | Hosting fixes: timezone fix, ApprovalMode fix, env variables, Railway + Vercel deployment | Mariam S. |
 
-## 2. Daily Stand-ups
-| Date | Member | Done | Next | Blockers |
-|---|---|---|---|---|
-| 23/11 | Ahmed | Organizer endpoints + API config | Update WebConfig, organizer models and DTOs | None |
-| 23/11 | Mariam E. | Registration classes, ticket generator interface | HTTP request examples, IntelliJ project config | None |
-| 23/11 | Abdelrahman | Event system integration | Move admin/user classes to Spring Boot | None |
-| 23/11 | Mariam S. | Review page linked to pending reviews | Check-in page with QR scanning | None |
-| 23/11 | Layla | API helper + data mappers, services connected to API | Connect Home, Event Details, Login to real data | None |
-| 29/11 | Ahmed | WebConfig update, the-Final-backend folder structure | ApprovalMode, Category, custom exceptions | Merge cleanup (.idea and target folders) |
-| 29/11 | Mariam E. | HTTP requests file, .idea config files | Move registration files to Spring Boot + DTOs | None |
-| 29/11 | Abdelrahman | Admin entity, Decision enum, EventReviewRepository | Finish user classes in Spring Boot | None |
-| 29/11 | Mariam S. | Check-in page: camera QR scan, counter, guest list | Connect frontend to merged backend | Backend not merged yet |
-| 29/11 | Layla | Frontend services connected to backend API | Test pages with the merged backend | Waiting for merged backend |
+## 3. Develop – Scrum updates
 
-## 3. Sprint Review (date: 01/12/2026)
+Daily updates were posted in the team chat (WhatsApp), answering the lecture's three questions.
+The tables summarize them every 2–3 days; the progress column matches each member's commits on GitHub.
 
-**Done (closed on GitHub by Dec 1):** #47, #53, #54, #63–#68, #92, #93, #94, #98
+### 19/11
+| Member | Progress since last update | Problems | Plan until next update |
+|---|---|---|---|
+| Ahmed | Sprint just started, no new commits | None | Spring Boot setup for the organizer backend |
+| Mariam E. | Sprint just started, no new commits | None | Move registration files to Spring Boot |
+| Abdelrahman | Sprint just started, no new commits | None | Move admin and user classes to Spring Boot |
+| Mariam S. | Sprint just started, no new commits | None | Review page linked to pending reviews |
+| Layla | Sprint just started, no new commits | None | API helper and data mappers |
 
-**Also done:** backend merged into the-Final-backend (Spring Boot); frontend live on Vercel; backend + MySQL hosted on Railway (set up by Mariam S., with the timezone and ApprovalMode fixes)
+### 21/11
+| Member | Progress since last update | Problems | Plan until next update |
+|---|---|---|---|
+| Ahmed | No new commits | None | WebConfig update |
+| Mariam E. | No new commits | None | HTTP request examples, project config |
+| Abdelrahman | No new commits | None | Move admin and user classes to Spring Boot |
+| Mariam S. | Review page linked back to pending reviews; pending approvals moved to the reviews page; sidebar link; page styling | None | Check-in page with QR scanning |
+| Layla | No new commits | None | API helper and data mappers |
 
-**Not done → moved to next sprint:** #43 EventOrganizer, #45 EventStatus, #69 Signup, #70 My Registrations, #71 My Ticket, #86–#90 organizer backend updates
+### 23/11
+| Member | Progress since last update | Problems | Plan until next update |
+|---|---|---|---|
+| Ahmed | No new commits | None | WebConfig update |
+| Mariam E. | No new commits | None | HTTP request examples, project config |
+| Abdelrahman | No new commits | None | Move admin and user classes to Spring Boot |
+| Mariam S. | No new commits | None | Check-in page with QR scanning |
+| Layla | API helper and data mappers; frontend services connected to the backend API | Backend not merged yet, so only some endpoints work | Connect Home, Event Details and Login to real data |
 
-## 4. Retrospective
+### 25/11
+| Member | Progress since last update | Problems | Plan until next update |
+|---|---|---|---|
+| Ahmed | WebConfig update | None | the-Final-backend folder structure |
+| Mariam E. | .gitignore for build files; HTTP request examples; IntelliJ project config; backend README | None | Registration DTOs and model on Spring Boot |
+| Abdelrahman | No new commits | None | Move admin and user classes to Spring Boot |
+| Mariam S. | Test files pushed so the team can see them on GitHub | None | Check-in page with QR scanning |
+| Layla | No new commits | Waiting for the merged backend | Test pages with the merged backend |
 
-✅ Went well: Backend merged into one Spring Boot project; frontend now uses real data; website is live.
+### 27/11
+| Member | Progress since last update | Problems | Plan until next update |
+|---|---|---|---|
+| Ahmed | No new commits | None | the-Final-backend folder structure |
+| Mariam E. | No new commits | None | Registration DTOs and model on Spring Boot |
+| Abdelrahman | No new commits | None | Move admin and user classes to Spring Boot |
+| Mariam S. | Check-in page: event picker, camera QR scanning, check-in counter and guest list; "Open check-in" button on Manage event | Backend not merged yet | Connect the frontend to the merged backend |
+| Layla | No new commits | Waiting for the merged backend | Test pages with the merged backend |
 
-❌ To improve: Merging caused cleanup work (.idea and target folders pushed); some finished issues were left open.
+### 29/11
+| Member | Progress since last update | Problems | Plan until next update |
+|---|---|---|---|
+| Ahmed | the-Final-backend source folder structure; removed the pushed .idea and target folders | IDE and build folders were pushed by mistake (merge cleanup) | ApprovalMode, Category, custom exceptions |
+| Mariam E. | No new commits | None | Registration DTOs and model on Spring Boot |
+| Abdelrahman | Admin entity, Decision enum, EventReviewRepository, EventService, InputValidator, notifications (service + repository), AdminRepository | None | Finish user classes on Spring Boot |
+| Mariam S. | No new commits | None | Hosting: environment variables, Railway + Vercel |
+| Layla | No new commits | Waiting for the merged backend | Test pages with the merged backend |
 
-➡️ Action: Keep build/IDE folders in .gitignore; write "Closes #N" in every PR; one branch per feature.
+### 01/12
+| Member | Progress since last update | Problems | Plan until next update |
+|---|---|---|---|
+| Ahmed | ApprovalMode, Category, TicketCategory, Venue, EventRepository, PublicEventController; Conflict/Forbidden/Unauthorized exceptions; config moved into the-Final-backend | None | Sprint review |
+| Mariam E. | Registration model and items, TicketCodeGenerator, booking and check-in DTOs | None | Sprint review |
+| Abdelrahman | No new commits | None | Sprint review |
+| Mariam S. | Backend + MySQL hosted on Railway; env variables for port, database URL and password; fixed the ApprovalMode enum name (backend did not compile); fixed event times shifting by the timezone; removed the old backend folders | Backend failed to compile and times were 2 hours off (both fixed) | Sprint review |
+| Layla | No new commits | None | Sprint review |
+
+## 4. Review (01/12/2026)
+
+**Presented to:** course doctor / TA
+
+**Done (closed on GitHub by 1 Dec):** #47, #53, #54, #63–#68, #92, #93, #94, #98
+
+**Also done:** backend merged into the-Final-backend (Spring Boot); frontend live on Vercel; backend + MySQL
+hosted on Railway (set up by Mariam S., with the timezone and ApprovalMode fixes)
+
+**Not done → back to the product backlog for Sprint 3:** #43 EventOrganizer, #45 EventStatus, #69 Signup, #70 My Registrations, #71 My Ticket, #86–#90 organizer backend updates
+
+### Lessons learned
+- **Went well:** backend merged into one Spring Boot project; the frontend now uses real data; the website is live.
+- **To improve:** merging caused cleanup work (.idea and target folders pushed); some finished issues were left open.
+- **Action:** keep build/IDE folders in .gitignore; write "Closes #N" in every PR; one branch per feature.
