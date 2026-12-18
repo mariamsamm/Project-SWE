@@ -49,7 +49,7 @@ Sprint cycle (Chapter 3): **Assess → Select → Develop → Review**
 | #118 | Email verification: code screen for sign up and login | Layla |
 | #122 | Standing arena map with 3D view | Layla |
 
-## 3. Develop – Scrum updates
+## 3. Develop – Scrum Meetings
 
 Daily updates were posted in the team chat (WhatsApp), answering the lecture's three questions.
 The tables summarize them every 2–3 days; the progress column matches each member's commits on GitHub.
