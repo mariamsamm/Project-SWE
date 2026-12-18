@@ -1,5 +1,5 @@
-# Sprint 2 – Spring Boot backend, integration & deployment (18 Nov – 1 Dec 2026)
-**Milestone:** M2 · **Length:** 14 days · **Scrum master:** Mariam Samir
+# Sprint 2 – Spring Boot backend, integration & deployment (18 Nov – 3 Dec 2026)
+**Milestone:** M2 · **Length:** 16 days · **Scrum master:** Mariam Samir
 
 Sprint cycle (Chapter 3): **Assess → Select → Develop → Review**
 
@@ -12,7 +12,7 @@ Sprint cycle (Chapter 3): **Assess → Select → Develop → Review**
 ## 2. Select – Sprint planning (18/11/2026)
 
 **Attendees:** Ahmed Khaled, Mariam El Masry, Abdelrahman, Mariam Samir (Scrum master), Layla Shaheen
-**Customer requirements:** Phase 1 requirement list (working website with real data)
+**Customer requirements:** Phase 1 requirement list (working website with real data). The sprint ends with the **Phase 1 discussion** (week of 28 Nov – 3 Dec).
 
 **Sprint goal:** Move the backend to Spring Boot, merge it into one backend, connect the frontend to the real API and deploy the website.
 
@@ -41,7 +41,7 @@ Sprint cycle (Chapter 3): **Assess → Select → Develop → Review**
 | – | Move organizer backend to Spring Boot (Category, Venue, PublicEventController, exceptions) | Ahmed |
 | – | Hosting fixes: timezone fix, ApprovalMode fix, env variables, Railway + Vercel deployment | Mariam S. |
 
-## 3. Develop – Scrum updates
+## 3. Develop – Scrum Meetings
 
 Daily updates were posted in the team chat (WhatsApp), answering the lecture's three questions.
 The tables summarize them every 2–3 days; the progress column matches each member's commits on GitHub.
@@ -103,17 +103,17 @@ The tables summarize them every 2–3 days; the progress column matches each mem
 ### 01/12
 | Member | Progress since last update | Problems | Plan until next update |
 |---|---|---|---|
-| Ahmed | ApprovalMode, Category, TicketCategory, Venue, EventRepository, PublicEventController; Conflict/Forbidden/Unauthorized exceptions; config moved into the-Final-backend | None | Sprint review |
-| Mariam E. | Registration model and items, TicketCodeGenerator, booking and check-in DTOs | None | Sprint review |
-| Abdelrahman | No new commits | None | Sprint review |
-| Mariam S. | Backend + MySQL hosted on Railway; env variables for port, database URL and password; fixed the ApprovalMode enum name (backend did not compile); fixed event times shifting by the timezone; removed the old backend folders | Backend failed to compile and times were 2 hours off (both fixed) | Sprint review |
-| Layla | No new commits | None | Sprint review |
+| Ahmed | ApprovalMode, Category, TicketCategory, Venue, EventRepository, PublicEventController; Conflict/Forbidden/Unauthorized exceptions; config moved into the-Final-backend | None | Phase 1 discussion |
+| Mariam E. | Registration model and items, TicketCodeGenerator, booking and check-in DTOs | None | Phase 1 discussion |
+| Abdelrahman | No new commits | None | Phase 1 discussion |
+| Mariam S. | Backend + MySQL hosted on Railway; env variables for port, database URL and password; fixed the ApprovalMode enum name (backend did not compile); fixed event times shifting by the timezone; removed the old backend folders | Backend failed to compile and times were 2 hours off (both fixed) | Phase 1 discussion |
+| Layla | No new commits | None | Phase 1 discussion |
 
-## 4. Review (01/12/2026)
+## 4. Review – Phase 1 discussion (week of 28 Nov – 3 Dec 2026)
 
-**Presented to:** course doctor / TA
+**Presented to:** course doctor / TA at the **Phase 1 discussion**
 
-**Done (closed on GitHub by 1 Dec):** #47, #53, #54, #63–#68, #92, #93, #94, #98
+**Done (closed on GitHub by 3 Dec):** #47, #53, #54, #63–#68, #92, #93, #94, #98
 
 **Also done:** backend merged into the-Final-backend (Spring Boot); frontend live on Vercel; backend + MySQL
 hosted on Railway (set up by Mariam S., with the timezone and ApprovalMode fixes)
@@ -121,6 +121,6 @@ hosted on Railway (set up by Mariam S., with the timezone and ApprovalMode fixes
 **Not done → back to the product backlog for Sprint 3:** #43 EventOrganizer, #45 EventStatus, #69 Signup, #70 My Registrations, #71 My Ticket, #86–#90 organizer backend updates
 
 ### Lessons learned
-- **Went well:** backend merged into one Spring Boot project; the frontend now uses real data; the website is live.
+- **Went well:** backend merged into one Spring Boot project; the frontend now uses real data; the website is live for Phase 1.
 - **To improve:** merging caused cleanup work (.idea and target folders pushed); some finished issues were left open.
 - **Action:** keep build/IDE folders in .gitignore; write "Closes #N" in every PR; one branch per feature.
