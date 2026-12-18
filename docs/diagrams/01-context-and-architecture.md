@@ -102,3 +102,22 @@ flowchart LR
 ```
 
 Arrow = "uses". Every package also uses `common` (only one arrow is drawn to keep it readable).
+
+## 1.4 Development & CI pipeline (GitHub Actions)
+
+Every change goes through a feature branch and a pull request. GitHub Actions builds and tests the
+backend and the frontend automatically; a pull request is merged only when both are green.
+
+```mermaid
+flowchart LR
+    DEV["Developer<br/>feature branch"] -- "git push" --> GH["GitHub<br/>pull request"]
+    GH --> BCI["Backend CI<br/>Java 17 · compile · JUnit tests · build jar"]
+    GH --> FCI["Frontend CI<br/>Node 22 · lint · Vitest tests · build"]
+    BCI --> OK{"All checks<br/>green?"}
+    FCI --> OK
+    OK -- "yes" --> MAIN["Merge into main"]
+    OK -- "no" --> FIX["Fix the code"] --> DEV
+```
+
+Each pipeline runs only when its own folder changes (`the-Final-backend/**` or `frontend/**`).
+The deployment step (CD) will be added once the team moves to the new hosting.
