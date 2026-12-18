@@ -30,6 +30,9 @@ stateDiagram-v2
     end note
 ```
 
+`CANCELLED` exists in `EventStatus`, but no action in the current code moves an event into it,
+so it is not drawn. An admin takes a published event down with **unpublish** (back to DRAFT).
+
 ## 6.2 Booking (Registration)
 
 ```mermaid
@@ -38,7 +41,7 @@ stateDiagram-v2
     [*] --> CONFIRMED : register() [AUTOMATIC event]
     PENDING --> CONFIRMED : organizer approves
     PENDING --> REJECTED : organizer rejects
-    PENDING --> CANCELLED : participant cancels
+    PENDING --> CANCELLED : participant cancels [event not started]
     CONFIRMED --> CANCELLED : participant cancels [event not started, not checked in]
 
     state CONFIRMED {
