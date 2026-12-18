@@ -23,9 +23,6 @@ flowchart BT
     U["Usher"] --> RU
 ```
 
-> The Mermaid diagrams below are quick previews that GitHub draws by itself. The full UML version
-> (stick-figure actors inside a system boundary) is in `drawio/02-use-case.drawio`.
-
 ## 2.2 Use case diagram: Visitor & Participant
 
 ```mermaid
