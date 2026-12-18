@@ -82,24 +82,24 @@ function SeatPicker({ event, initialMap }) {
     return () => clearInterval(timer)
   }, [event.id, applyMap])
 
-  // Countdown for the 10-minute hold.
+  // Countdown for the 10-minute hold. When the time runs out, ask the backend again (it frees the seats).
   useEffect(() => {
     if (!deadline) return
-    const timer = setInterval(() => setNow(Date.now()), 1000)
+    const timer = setInterval(() => {
+      const time = Date.now()
+      setNow(time)
+      if (time >= deadline) {
+        clearInterval(timer)
+        setMessage("Your 10 minutes ran out, so the seats were released. You can choose them again.")
+        getSeatMap(event.id)
+          .then(applyMap)
+          .catch(() => {})
+      }
+    }, 1000)
     return () => clearInterval(timer)
-  }, [deadline])
+  }, [deadline, event.id, applyMap])
 
   const secondsLeft = deadline ? Math.max(0, (deadline - now) / 1000) : null
-
-  // Time ran out: ask the backend again (it frees the seats).
-  useEffect(() => {
-    if (secondsLeft === 0) {
-      setMessage("Your 10 minutes ran out, so the seats were released. You can choose them again.")
-      getSeatMap(event.id)
-        .then(applyMap)
-        .catch(() => {})
-    }
-  }, [secondsLeft, event.id, applyMap])
 
   const rows = useMemo(() => rowInfo(map), [map])
   const seatsById = useMemo(() => new Map(map.seats.map((seat) => [seat.id, seat])), [map])
