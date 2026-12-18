@@ -127,7 +127,7 @@ sequenceDiagram
     RS->>DB: save(registration)
     RS-)L: publish TicketConfirmedEvent
     RC-->>UI: 201 booking (CONFIRMED, ticket code)
-    UI-->>P: "Booking confirmed"
+    UI-->>P: open "My ticket" page (ticket code, QR, PDF, add to calendar)
     Note over L,EM: after the transaction commits, in the background (@Async)
     L->>L: build PDF ticket + QR + calendar file
     L-)EM: send e-ticket email
@@ -165,6 +165,10 @@ sequenceDiagram
         SC->>ST: book(userId, eventId)
         ST->>DB: create booking, seats = BOOKED
         SC-->>UI: 201 booking
+    else gives the seats back
+        P->>UI: click a held seat again
+        UI->>SC: POST /participants/{id}/seats/release
+        ST->>DB: seat = AVAILABLE
     else 10 minutes pass
         T->>ST: cleanUpAll() (every 30 s)
         ST->>DB: expired HELD seats → AVAILABLE
@@ -182,7 +186,7 @@ sequenceDiagram
     participant DB as RegistrationRepository / DB
 
     U->>UI: point camera at QR code
-        UI->>UC: POST /api/ushers/{id}/events/{eventId}/scan
+    UI->>UC: POST /api/ushers/{id}/events/{eventId}/scan
     UC->>TS: scan(usherId, eventId, qrData)
     TS->>TS: usher assigned to this event?
     TS->>DB: findByTicketCode(code)
