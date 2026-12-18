@@ -119,25 +119,40 @@ function PromoteForm({ participants, onPromoted, setToast }) {
   )
 }
 
+/** All ushers + all users (to pick a participant to make an usher). */
+function fetchUshersAndUsers() {
+  return Promise.all([listUshers(), listUsers()])
+}
+
 function AdminUshers() {
   const [ushers, setUshers] = useState(null)
   const [participants, setParticipants] = useState([])
   const [error, setError] = useState("")
   const [toast, setToast] = useToast()
 
+  const show = useCallback(([list, users]) => {
+    setUshers([...list].sort((a, b) => a.fullName.localeCompare(b.fullName)))
+    setParticipants(users.filter((user) => user.role === "PARTICIPANT" && !user.suspended))
+  }, [])
+
   const load = useCallback(async () => {
     try {
-      const [list, users] = await Promise.all([listUshers(), listUsers()])
-      setUshers([...list].sort((a, b) => a.fullName.localeCompare(b.fullName)))
-      setParticipants(users.filter((user) => user.role === "PARTICIPANT" && !user.suspended))
+      show(await fetchUshersAndUsers())
     } catch (caught) {
       setError(caught.message)
     }
-  }, [])
+  }, [show])
 
+  // First load: set the lists only if the page is still open when the answer arrives.
   useEffect(() => {
-    load()
-  }, [load])
+    let active = true
+    fetchUshersAndUsers()
+      .then((lists) => active && show(lists))
+      .catch((caught) => active && setError(caught.message))
+    return () => {
+      active = false
+    }
+  }, [show])
 
   return (
     <>

@@ -3,6 +3,11 @@ import { assignUsher, listAvailableUshers, listEventUshers, removeUsher } from "
 import { initials } from "../utils/initials"
 import "../pages/UsherManagement.css"
 
+/** The ushers working at this event + every usher the organizer can choose from. */
+function fetchUshers(eventId) {
+  return Promise.all([listEventUshers(eventId), listAvailableUshers()])
+}
+
 /**
  * "Ushers" tab of the Manage event page: the organizer chooses which ushers scan tickets
  * at the door of this event. Several ushers can work at the same event.
@@ -15,19 +20,29 @@ function EventUshersTab({ event, onMessage }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
 
+  const show = useCallback(([mine, all]) => {
+    setWorking(mine)
+    setEveryone(all.filter((usher) => usher.active))
+  }, [])
+
   const load = useCallback(async () => {
     try {
-      const [mine, all] = await Promise.all([listEventUshers(event.id), listAvailableUshers()])
-      setWorking(mine)
-      setEveryone(all.filter((usher) => usher.active))
+      show(await fetchUshers(event.id))
     } catch (caught) {
       setError(caught.message)
     }
-  }, [event.id])
+  }, [event.id, show])
 
+  // First load: set the lists only if this tab is still open when the answer arrives.
   useEffect(() => {
-    load()
-  }, [load])
+    let active = true
+    fetchUshers(event.id)
+      .then((lists) => active && show(lists))
+      .catch((caught) => active && setError(caught.message))
+    return () => {
+      active = false
+    }
+  }, [event.id, show])
 
   async function run(action, message) {
     setBusy(true)
