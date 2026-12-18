@@ -1,0 +1,49 @@
+# Frontend CI - Continuous Integration for the React/Vite frontend (frontend).
+# Runs automatically on every push and pull request that changes the frontend,
+# and can also be started by hand from the Actions tab (workflow_dispatch).
+#
+# Chapter 8 - Development testing: Vitest runs the UNIT tests (services, helpers)
+# and the COMPONENT tests (LoginForm, ReasonModal used like a real user).
+name: Frontend CI
+
+on:
+  push:
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend.yml'
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend.yml'
+  workflow_dispatch:
+
+jobs:
+  lint-test-build:
+    name: Lint, test and build (Node 22)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Lint (check the code style)
+        run: npm run lint
+
+      - name: Run the unit and component tests (Vitest)
+        run: npm test
+
+      - name: Build the website
+        run: npm run build
