@@ -25,7 +25,7 @@ Collected from the lessons learned at the end of each sprint:
 |---|---|---|
 | 1 | GitHub Issues were created late | Create an issue before starting each task |
 | 2 | Build and IDE folders were pushed by mistake | Keep them in `.gitignore`; one branch per feature; "Closes #N" in every PR |
-| 3 | Backend and frontend of big features waited on each other | Agree on API request/response shapes (DTOs) before starting |
+| 3 | Backend and frontend of big features waited on each other; email was added and then removed | Agree on API request/response shapes (DTOs) before starting; check hosting limits first |
 | 4 | ___ | ___ |
 
 ## 3. Final product backlog

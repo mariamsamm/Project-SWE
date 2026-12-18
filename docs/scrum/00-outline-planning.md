@@ -35,7 +35,7 @@ The full architecture diagrams are in [`docs/diagrams/01-context-and-architectur
 | Abdelrahman | @abbdelrahman51 | Backend: users, admin, notifications |
 | Layla Shaheen | @LaylaShaheen | Front end 2: public and participant pages |
 
-**Scrum master (Mariam Samir):** arranges the Scrum updates, tracks the backlog on GitHub, records decisions,
+**Scrum master (Mariam Samir):** arranges the Scrum Meetings, tracks the backlog on GitHub, records decisions,
 measures progress against the backlog, and communicates with the course doctor / TA.
 
 **Customer / stakeholders:** the course doctor and TA. Their Phase 1 and Phase 2 requirement lists are the
@@ -51,7 +51,7 @@ The **product backlog** is the list of all work on the project. It lives in
 
 | Lecture rule | How our team does it |
 |---|---|
-| Sprints are fixed length, normally 2–4 weeks | Sprints of about 2–3 weeks; Sprint 3 was shorter because it ended at the Phase 1 deadline (see sprint-3.md) |
+| Sprints are fixed length, normally 2–4 weeks | Sprints of about 2–3 weeks, each ending at a course milestone (Phase 1 discussion, end of the Phase 2 features, Phase 2 discussion) |
 | Each sprint: Assess → Select → Develop → Review | Every sprint file has these four sections |
 | Short daily meetings: progress, problems, plan | Daily updates in the team chat (WhatsApp), not face to face, because we are students with different timetables. The sprint files summarize them every 2–3 days |
 | Work is reviewed and presented to stakeholders | Presented to the course doctor / TA at the end of the sprint |
@@ -62,6 +62,6 @@ The **product backlog** is the list of all work on the project. It lives in
 | Sprint | Dates | Length | Milestone | Goal |
 |---|---|---|---|---|
 | [Sprint 1](sprint-1.md) | 31 Oct – 17 Nov | 18 days | M1 | Core models and first pages |
-| [Sprint 2](sprint-2.md) | 18 Nov – 1 Dec | 14 days | M2 | Spring Boot backend, connect frontend, deploy |
-| [Sprint 3](sprint-3.md) | 2 Dec – 7 Dec | 6 days | M3 | Phase 1 finish: redesign, seat map, feedback |
-| [Sprint 4](sprint-4.md) | 8 Dec – Phase 2 discussion | about 3 weeks | M4 | Phase 2 features, tests, CI, documentation |
+| [Sprint 2](sprint-2.md) | 18 Nov – 3 Dec | 16 days | M2 | Spring Boot backend, connect frontend, deploy · ends with the **Phase 1 discussion** |
+| [Sprint 3](sprint-3.md) | 4 Dec – 15 Dec | 12 days | M3 + M4 features | Phase 2 features: redesign, seat maps, feedback, ushers, e-tickets |
+| [Sprint 4](sprint-4.md) | 16 Dec – 22 Dec | 7 days | M4 | Tests, CI/CD, diagrams, SRS, README, deployment · ends with the **Phase 2 discussion** |

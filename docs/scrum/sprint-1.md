@@ -51,7 +51,7 @@ Phase 1 requirements (outline planning, see [00-outline-planning.md](00-outline-
 | PR #4 | Event details, ticket selection, featured carousel | Layla |
 | PR #5 | Participant accounts, booking and QR tickets | Layla |
 
-## 3. Develop – Scrum updates
+## 3. Develop – Scrum Meetings
 
 We did not hold face-to-face daily meetings. Every member posted a short update in the team chat
 (WhatsApp) answering the lecture's three questions: progress since the last update, problems, and the plan
