@@ -50,6 +50,11 @@ function ScanResult({ result }) {
   )
 }
 
+/** The door numbers (checked in / expected) + the list of people already checked in. */
+function fetchDoorNumbers(eventId) {
+  return Promise.all([getEventStats(eventId), listCheckIns(eventId)])
+}
+
 function UsherScanner({ eventId }) {
   const [stats, setStats] = useState(null)
   const [event, setEvent] = useState(null)
@@ -64,16 +69,23 @@ function UsherScanner({ eventId }) {
   const inputRef = useRef(null)
   const scanning = useRef(false)
 
-  const refresh = useCallback(async () => {
-    const [numbers, list] = await Promise.all([getEventStats(eventId), listCheckIns(eventId)])
+  const show = useCallback(([numbers, list]) => {
     setStats(numbers)
     setCheckIns(list)
-  }, [eventId])
+  }, [])
+
+  const refresh = useCallback(async () => {
+    show(await fetchDoorNumbers(eventId))
+  }, [eventId, show])
 
   useEffect(() => {
     let active = true
-    refresh()
-      .then(() => active && setStatus("ready"))
+    fetchDoorNumbers(eventId)
+      .then((answer) => {
+        if (!active) return
+        show(answer)
+        setStatus("ready")
+      })
       .catch((caught) => active && setStatus(caught.status === 403 ? "forbidden" : "error"))
     // date and place for the header (the numbers above don't include them)
     listMyUsherEvents()
@@ -82,7 +94,7 @@ function UsherScanner({ eventId }) {
     return () => {
       active = false
     }
-  }, [refresh, eventId])
+  }, [eventId, show])
 
   const scan = useCallback(
     async (text) => {
