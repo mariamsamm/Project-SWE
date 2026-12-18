@@ -96,19 +96,18 @@ sequenceDiagram
     AdC-->>A: 200 (PUBLISHED)
 ```
 
-## 4.4 Book tickets (AUTOMATIC event) and get the e-ticket
+## 4.4 Book tickets (AUTOMATIC event) and open the e-ticket
 
 ```mermaid
 sequenceDiagram
     actor P as Participant
-    participant UI as TicketBooking (React)
+    participant UI as TicketBooking / MyTicketPage (React)
     participant RC as ParticipantRegistrationController
     participant RS as RegistrationService
     participant SS as SeatService
     participant TCG as TicketCodeGenerator
     participant DB as RegistrationRepository / DB
-    participant L as TicketConfirmedListener
-    participant EM as Email service
+    participant TC as TicketController
 
     P->>UI: choose quantities, click "Book"
     UI->>UI: 1–10 tickets? logged in?
@@ -125,13 +124,13 @@ sequenceDiagram
     TCG-->>RS: "EH-3F2A-91C0"
     RS->>RS: reg.confirm() (AUTOMATIC)
     RS->>DB: save(registration)
-    RS-)L: publish TicketConfirmedEvent
     RC-->>UI: 201 booking (CONFIRMED, ticket code)
-    UI-->>P: open "My ticket" page (ticket code, QR, PDF, add to calendar)
-    Note over L,EM: after the transaction commits, in the background (@Async)
-    L->>L: build PDF ticket + QR + calendar file
-    L-)EM: send e-ticket email
-    EM-->>P: email with PDF + .ics
+    UI-->>P: open "My ticket" page (ticket code + QR)
+    opt participant wants the e-ticket
+        P->>UI: click "Download PDF" / "Add to calendar"
+        UI->>TC: GET .../registrations/{id}/ticket.pdf or /calendar.ics
+        TC-->>UI: PDF ticket with QR / .ics calendar file
+    end
 ```
 
 ## 4.5 Pick seats (hold → book) with the 10-minute timer

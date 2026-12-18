@@ -9,7 +9,6 @@
 | Organizer | User of the system | creates and runs events (account promoted by the admin) |
 | Admin | User of the system | reviews events and manages accounts |
 | Usher | User of the system | scans tickets at the door of the events assigned to them |
-| Email service | Other system | Brevo API / Gmail SMTP: delivers e-tickets |
 | Time | Time | every 30 seconds the system frees seats whose 10-minute hold ran out |
 
 Actor generalization: **Participant, Organizer, Admin and Usher are all Registered users**, so they all inherit *Log in*, *Edit profile*, *View notifications* and *View my history*.
@@ -45,14 +44,12 @@ flowchart LR
     UC9([Pick seats on seat map])
     UC10([View 3D arena])
     UC17([Release expired seat holds])
-    EM["🖥️ Email service"]
     T["⏰ Time"]
     V --- UC1 & UC2 & UC3 & UC4 & UC6
     P --- UC7 & UC8 & UC11 & UC12 & UC13 & UC14 & UC15 & UC16
     UC8 -. "«include»" .-> UC7
     UC9 -. "«extend»" .-> UC8
     UC10 -. "«extend»" .-> UC2
-    UC8 --- EM
     UC17 --- T
 ```
 
@@ -73,12 +70,10 @@ flowchart LR
     O2([Design theatre seat map])
     O3([Draw standing arena map])
     O8([Approve / reject booking])
-    EM["🖥️ Email service"]
     O --- O1 & O4 & O5 & O6 & O7 & O9 & O10 & O11 & O12
     O2 -. "«extend»" .-> O1
     O3 -. "«extend»" .-> O1
     O8 -. "«extend»" .-> O7
-    O8 --- EM
 ```
 
 ## 2.4 Use case diagram: Admin & Usher
@@ -151,11 +146,11 @@ flowchart LR
 ### UC: Book tickets
 | | |
 |---|---|
-| **Actors** | Participant, Email service |
+| **Actors** | Participant |
 | **Description** | A participant chooses ticket quantities for a published event and books them. |
 | **Data** | Event, ticket types and quantities |
 | **Stimulus** | Participant clicks "Book" |
-| **Response** | AUTOMATIC event: booking CONFIRMED with a ticket code, PDF e-ticket + calendar file emailed. MANUAL event: booking PENDING, organizer notified. |
+| **Response** | AUTOMATIC event: booking CONFIRMED with a ticket code; the My ticket page shows the QR code, the PDF e-ticket and "Add to calendar". MANUAL event: booking PENDING, organizer notified. |
 | **Comments** | 1–10 tickets per type; one active booking per event; refused if sold out, paused, outside the sale dates or after the deadline. |
 
 ### UC: Pick seats on seat map
@@ -171,11 +166,11 @@ flowchart LR
 ### UC: Approve / reject booking
 | | |
 |---|---|
-| **Actors** | Organizer, Email service |
+| **Actors** | Organizer |
 | **Description** | For MANUAL events, the organizer decides on each pending booking. |
 | **Data** | Booking, optional rejection reason |
 | **Stimulus** | Organizer clicks Approve or Reject on the Manage Event page |
-| **Response** | CONFIRMED (participant notified + e-ticket emailed) or REJECTED (participant notified with the reason) |
+| **Response** | CONFIRMED (participant notified; the e-ticket appears on the My ticket page) or REJECTED (participant notified with the reason) |
 | **Comments** | Only PENDING bookings of the organizer's own events can be decided. |
 
 ### UC: Scan ticket QR (check-in)

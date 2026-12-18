@@ -50,7 +50,7 @@ flowchart TB
     B8 -- no --> B9[Show error message] --> B4
     B8 -- yes --> B10[Save booking<br/>with ticket code]
     B10 --> B11{Approval mode}
-    B11 -- AUTOMATIC --> B12[CONFIRMED] --> B13[Email PDF e-ticket<br/>+ calendar file] --> E((◉))
+    B11 -- AUTOMATIC --> B12[CONFIRMED] --> B13[Show e-ticket: QR code,<br/>PDF download, add to calendar] --> E((◉))
     B11 -- MANUAL --> B14[PENDING<br/>notify organizer] --> B15{Organizer decides}
     B15 -- approve --> B12
     B15 -- reject --> B16[REJECTED<br/>notify participant] --> E2((◉))
