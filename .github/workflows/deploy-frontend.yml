@@ -1,0 +1,65 @@
+﻿# Frontend CD - Continuous Deployment of the React frontend (frontend/) to Azure App Service.
+# Runs on every push to main that changes the frontend, and can also be started by hand (Actions tab).
+#
+# Order: get code -> install -> lint -> run the tests -> build -> deploy to Azure.
+# If lint or a test fails, the job stops and the live site keeps the old (working) version.
+#
+# Needs one GitHub secret: AZURE_FRONTEND_PUBLISH_PROFILE (Azure portal -> eventhub-web -> Download publish profile).
+# VITE_API_URL is read only at build time, so the backend address is set here.
+name: Frontend CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/deploy-frontend.yml'
+  workflow_dispatch:
+
+# Only one deployment at a time; a newer push waits for the running one.
+concurrency:
+  group: deploy-frontend
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Test, build and deploy to Azure
+    runs-on: ubuntu-latest
+    environment:
+      name: production-frontend
+      url: https://eventhub-web.azurewebsites.net
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v6
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run the tests (deploy only if they pass)
+        run: npm test
+
+      - name: Build the site
+        run: npm run build
+        env:
+          VITE_API_URL: https://eventhub-f2ewbbfwe4gjgeds.denmarkeast-01.azurewebsites.net
+
+      - name: Deploy the built site to Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: eventhub-web
+          publish-profile: ${{ secrets.AZURE_FRONTEND_PUBLISH_PROFILE }}
+          package: frontend/dist
