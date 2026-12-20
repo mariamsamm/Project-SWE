@@ -1,0 +1,57 @@
+﻿# Backend CD - Continuous Deployment of the Spring Boot backend (the-Final-backend) to Azure App Service.
+# Runs on every push to main that changes the backend, and can also be started by hand (Actions tab).
+#
+# Order: get code -> run the unit tests -> build the jar -> deploy to Azure.
+# If a test fails, the job stops and the live site keeps the old (working) version.
+#
+# Needs one GitHub secret: AZURE_WEBAPP_PUBLISH_PROFILE (Azure portal -> Eventhub -> Download publish profile).
+# The database settings (DB_URL, DB_USERNAME, DB_PASSWORD) live in Azure's Environment variables, never here.
+name: Backend CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'the-Final-backend/**'
+      - '.github/workflows/deploy-backend.yml'
+  workflow_dispatch:
+
+# Only one deployment at a time; a newer push waits for the running one.
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Test, build and deploy to Azure
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://eventhub-f2ewbbfwe4gjgeds.denmarkeast-01.azurewebsites.net
+    defaults:
+      run:
+        working-directory: the-Final-backend
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v6
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Run the unit tests (deploy only if they pass)
+        run: mvn -B test
+
+      - name: Build the jar
+        run: mvn -B package -DskipTests
+
+      - name: Deploy the jar to Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: Eventhub
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: the-Final-backend/target/*.jar
