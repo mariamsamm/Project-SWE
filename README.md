@@ -6,7 +6,7 @@ EventHub is an online ticketing platform for concerts, matches, shows and more.
 Buyers find events and book tickets (with a 3D seat map or standing arena view),
 organizers create and sell their events, and admins review every event before it goes live.
 
-🔗 **Live site:** https://project-swe-alpha.vercel.app/
+🔗 **Live site:** [https://project-swe-alpha.vercel.app/](https://eventhub-web-a0dzeqcmdycggvhr.denmarkeast-01.azurewebsites.net/)
 
 Software Engineering course project (Nile University).
 
