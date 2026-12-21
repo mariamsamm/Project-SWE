@@ -16,7 +16,7 @@ Sprint cycle (Chapter 3): **Assess → Select → Develop → Review**
 ## 2. Select – Sprint planning (16/12/2026)
 
 **Attendees:** Ahmed Khaled, Mariam El Masry, Abdelrahman, Mariam Samir (Scrum master), Layla Shaheen
-**Customer requirements:** Phase 2 requirement list from the course doctor / TA
+**Customer requirements:** Phase 2 requirement list 
 
 **Sprint goal:** Meet the remaining Phase 2 requirements: tests, CI/CD, diagrams, SRS, README, Scrum documentation and deployment.
 
@@ -95,10 +95,6 @@ The tables summarize them every 2–3 days; the progress column matches each mem
 - CD and live deployment on Azure: [EventHub live site](https://eventhub-web-a0dzeqcmdycggvhr.denmarkeast-01.azurewebsites.net)
 - Design diagrams, README and Scrum documentation
 
-**Not done:**
-- SRS: sections are written by different members and still have to be combined into one document
-- System, release and user testing: the test cases are planned, but no results are recorded yet
-- Waitlist: stays in the product backlog
 
 ### Lessons learned
 - **Went well:** CI ran every test on each push, so problems showed up before merging; deployment no longer needs manual steps.
