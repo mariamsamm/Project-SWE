@@ -11,7 +11,7 @@ Our process follows the Scrum model from the lectures (Chapter 3, Agile software
 | Sprint 2 (M2) | [sprint-2.md](sprint-2.md) | 18 Nov – 3 Dec (ends with the Phase 1 discussion) |
 | Sprint 3 (M3) | [sprint-3.md](sprint-3.md) | 4 Dec – 15 Dec (Phase 2 features) |
 | Sprint 4 (M4) | [sprint-4.md](sprint-4.md) | 16 Dec – 22 Dec (tests, CI/CD, documentation; ends with the Phase 2 discussion) |
-| Project closure | [05-project-closure.md](05-project-closure.md) | after the Phase 2 discussion (22 Dec) |
+| Project closure | [05-project-closure.md](05-project-closure.md) | 22 Dec |
 
 **Scrum master:** Mariam Samir · **Stakeholders (customer):** course doctor and TA ·
 **Product backlog:** [GitHub Issues](https://github.com/mariamsamm/Project-SWE/issues), grouped by milestones M1–M4
