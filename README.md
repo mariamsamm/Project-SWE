@@ -6,7 +6,7 @@ EventHub is an online ticketing platform for concerts, matches, shows and more.
 Buyers find events and book tickets (with a 3D seat map or standing arena view),
 organizers create and sell their events, and admins review every event before it goes live.
 
-🔗 **Live site:** [https://project-swe-alpha.vercel.app/](https://eventhub-web-a0dzeqcmdycggvhr.denmarkeast-01.azurewebsites.net/)
+🔗 **Live site:** https://eventhub-web-a0dzeqcmdycggvhr.denmarkeast-01.azurewebsites.net
 
 Software Engineering course project (Nile University).
 
@@ -21,7 +21,7 @@ Software Engineering course project (Nile University).
 - **3D standing arena** for concerts: see the stage from each ticket area
 - Book tickets and get a ticket with a QR code
 - My tickets, my history, and rating events after attending
-- Sign up with a 6-digit email verification code
+- Sign up and log in with email and password
 
 ### For organizers
 - Create an event step by step (details, date, venue, tickets, cover, review)
@@ -46,7 +46,7 @@ Software Engineering course project (Nile University).
 | Frontend | React 19, Vite, three.js (3D views) |
 | Backend | Java 17, Spring Boot 3.2 (REST API) |
 | Database | MySQL |
-| Hosting | Vercel (frontend), Railway (backend + database) |
+| Hosting | Microsoft Azure: App Service (frontend + backend), Azure Database for MySQL |
 
 ---
 
@@ -85,13 +85,12 @@ $env:DB_PASSWORD="your MySQL password"
 mvn spring-boot:run
 ```
 
-The API runs on http://localhost:8080. Without email settings, verification codes are printed in the backend console.
+The API runs on http://localhost:8080.
 
 | Setting | What it is | Default |
 |---|---|---|
 | `DB_URL` | MySQL address | `localhost:3306/eventhub` |
 | `DB_USERNAME` / `DB_PASSWORD` | MySQL user and password | `root` / – |
-| `BREVO_API_KEY` + `MAIL_FROM` | send verification emails (Brevo) | off: code in the console |
 
 ### 3. Frontend
 ```powershell
@@ -102,6 +101,26 @@ npm run dev
 
 Open http://localhost:5173. The site talks to `http://localhost:8080`;
 to use another backend, copy `frontend/.env.example` to `.env.local` and change `VITE_API_URL`.
+
+---
+
+## Tests and CI/CD
+
+```powershell
+cd frontend
+npm test              # Vitest: unit + component tests
+
+cd ../the-Final-backend
+mvn test              # JUnit 5 + Mockito
+```
+
+GitHub Actions runs the tests on every push and pull request (CI). A push to `main` is then
+deployed to Azure, but only if the tests pass (CD).
+
+## Documentation
+
+- [Design diagrams](docs/diagrams/README.md)
+- [Scrum documentation](docs/scrum/README.md)
 
 ---
 
