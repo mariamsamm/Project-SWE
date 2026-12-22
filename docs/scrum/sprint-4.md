@@ -1,4 +1,4 @@
-# Sprint 4 – Quality & delivery: testing, CI, documentation & deployment (16 Dec – 22 Dec 2026)
+﻿# Sprint 4 – Quality & delivery: testing, CI, documentation & deployment (16 Dec – 22 Dec 2026)
 **Milestone:** M4 · **Length:** 7 days · ends with the **Phase 2 discussion on Tuesday 22/12** · **Scrum master:** Mariam Samir
 
 Sprint cycle (Chapter 3): **Assess → Select → Develop → Review**
@@ -91,7 +91,7 @@ The tables summarize them every 2–3 days; the progress column matches each mem
 **Presented to:** course doctor / TA at the **Phase 2 discussion** (this review was written on the same day, before the discussion)
 
 **Done:**
-- Test suite: 201 backend tests and 120 frontend tests (unit + component), all passing
+- Test suite: 223 backend tests and 120 frontend tests (unit + component), all passing
 - CI: every push and pull request is linted, tested and built (GitHub Actions)
 - CD and live deployment on Azure: [EventHub live site](https://eventhub-web-a0dzeqcmdycggvhr.denmarkeast-01.azurewebsites.net)
 - Design diagrams, README and Scrum documentation
