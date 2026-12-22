@@ -38,6 +38,5 @@ Features left in the product backlog at the end of the project (not built):
 | Waitlist when a ticket is sold out or refunded | Planned in Sprint 3, never assigned to a member |
 | Saved real venues, including a stadium layout | Planned after the theatre and arena maps |
 | Login tokens for the backend API | The backend trusts the user id sent in the address; this is the main open security risk |
-| Backend tests for the seat map, arena, profile, history and e-ticket parts | These parts have no automated backend tests yet |
 
 **Removed on purpose** (decisions of 11/12 and 12/12 in [Sprint 3](sprint-3.md)): email verification and the "Email me my ticket" button.
