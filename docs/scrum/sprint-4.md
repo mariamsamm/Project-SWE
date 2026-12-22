@@ -3,7 +3,7 @@
 
 Sprint cycle (Chapter 3): **Assess → Select → Develop → Review**
 
-> ✅ **Sprint closed on 22/12/2026**, the day of the Phase 2 discussion. Unfinished work is listed in the review.
+> ✅ **Sprint closed on 22/12/2026**, the day of the Phase 2 discussion. Task statuses are in the sprint backlog below.
 >
 > **Why this sprint is short:** it holds only the remaining Phase 2 requirements (tests, CI, documentation, deployment), and it ends on the date of the Phase 2 discussion.
 
@@ -26,7 +26,8 @@ Sprint cycle (Chapter 3): **Assess → Select → Develop → Review**
 | Backend unit tests (each member tests their own part) | Ahmed, Mariam E., Abdelrahman | ✅ PR #176, #177 |
 | Frontend unit + component tests | Layla, Mariam S. | ✅ PR #179, #180 |
 | Backend component tests (controllers) | Ahmed | ✅ #190, #191, #192 |
-| Frontend component tests (TicketBooking, EventUshersTab) | Mariam S. | ✅ Branch `test/frontend-component-tests` |
+| Frontend component tests (TicketBooking, EventUshersTab) | Mariam S. | ✅ PR #201 |
+| Backend tests for the Phase 2 features (seat map, arena, profile, history, e-tickets) | Layla | ✅ PR #203 |
 | CI pipeline: Backend CI + Frontend CI (GitHub Actions) | Layla | ✅ PR #183 |
 | Fix the lint warnings found by CI | Layla | ✅ PR #185 |
 | Update the design diagrams (CI pipeline, remove draw.io and email) | Layla | ✅ PR #187, #189 |
@@ -75,7 +76,7 @@ The tables summarize them every 2–3 days; the progress column matches each mem
 | Mariam E. | No new commits | None reported | Present registration, seat map, feedback and ushers backend |
 | Abdelrahman | No new commits | None reported | Present users, admin, history and e-tickets backend |
 | Mariam S. | Frontend component tests: TicketBooking and EventUshersTab (15 tests); milestone M4 at 100% on GitHub; wrote her SRS part | The SRS still needs the other members' sections | Present the admin and organizer pages, feedback, profile and deployment |
-| Layla | Merged the README (PR #131) and corrected it for Azure; completed the Sprint 4 and project closure documents | The merged README still had the Vercel link and the removed email verification | Present the public pages, 3D views, tests, CI and diagrams |
+| Layla | Merged the README (PR #131) and corrected it for Azure; completed the Sprint 4 and project closure documents; 74 backend tests for the seat map, arena, profile, history and e-tickets (PR #203) | The merged README still had the Vercel link and the removed email verification | Present the public pages, 3D views, tests, CI and diagrams |
 
 ### Problems found by testing and CI this sprint
 | Problem | How it was found | Fix |
@@ -90,7 +91,7 @@ The tables summarize them every 2–3 days; the progress column matches each mem
 **Presented to:** course doctor / TA at the **Phase 2 discussion** (this review was written on the same day, before the discussion)
 
 **Done:**
-- Test suite: 127 backend tests and 120 frontend tests (unit + component), all passing
+- Test suite: 201 backend tests and 120 frontend tests (unit + component), all passing
 - CI: every push and pull request is linted, tested and built (GitHub Actions)
 - CD and live deployment on Azure: [EventHub live site](https://eventhub-web-a0dzeqcmdycggvhr.denmarkeast-01.azurewebsites.net)
 - Design diagrams, README and Scrum documentation
